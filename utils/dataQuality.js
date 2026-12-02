@@ -1,8 +1,8 @@
 const DEFAULT_STALE_SECONDS = 120;
+const config = require('../config/env');
 
 function staleSeconds() {
-  const value = Number(process.env.SEMS_STALE_SECONDS || DEFAULT_STALE_SECONDS);
-  return Number.isFinite(value) && value > 0 ? value : DEFAULT_STALE_SECONDS;
+  return DEFAULT_STALE_SECONDS;
 }
 
 function classifyReading(reading, now = new Date()) {

@@ -6,19 +6,19 @@
   "scripts": {
     "test": "node --test test/*.test.js",
     "check:syntax": "node scripts/check-syntax.js",
-    "start": "node --watch server.local.js",
+    "migrate": "node scripts/migrate.js",
+    "seed:demo": "node scripts/seed-demo.js",
+    "start": "node server.js",
     "start:production": "node server.js",
-    "dev": "node --watch server.local.js"
+    "dev": "node --watch server.js"
   },
   "dependencies": {
-    "@capacitor/android": "^8.5.2",
-    "@capacitor/cli": "^8.5.2",
-    "@capacitor/core": "^8.5.2",
     "cors": "^2.8.6",
-    "exceljs": "^4.4.0",
-    "express": "^4.21.2",
+    "dotenv": "^16.4.7",
+    "express": "^5.3.0",
     "express-rate-limit": "^8.7.5",
     "mysql2": "^3.14.4",
-    "uplot": "^1.6.32"
+    "uplot": "^1.6.32",
+    "xlsx-populate": "^1.21.0"
   }
 }

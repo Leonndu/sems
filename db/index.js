@@ -1,4 +1,5 @@
 const mysql = require("mysql2");
+const { db: database } = require("../config/env");
 
 // ============================================================
 // KONFIGURASI DATABASE
@@ -8,10 +9,10 @@ const mysql = require("mysql2");
 // ============================================================
 
 // ── Untuk development LOKAL ─────────────────────────────────
-const DB_HOST = process.env.DB_HOST;
-const DB_USER = process.env.DB_USER;
-const DB_PASSWORD = process.env.DB_PASSWORD;
-const DB_NAME = process.env.DB_NAME;
+const DB_HOST = database.host;
+const DB_USER = database.user;
+const DB_PASSWORD = database.password;
+const DB_NAME = database.name;
 if (!DB_HOST || !DB_USER || DB_PASSWORD === undefined || !DB_NAME)
   throw new Error(
     "DB_HOST, DB_USER, DB_PASSWORD, dan DB_NAME wajib dikonfigurasi",

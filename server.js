@@ -1,26 +1,23 @@
+const config = require("./config/env");
+
 const express = require("express");
 const rateLimit = require("express-rate-limit");
 const cors = require("cors");
-const { allowedOrigins } = require("./utils/security");
 const path = require("path");
 const { startScheduler } = require("./utils/scheduler");
-
-if (process.env.NODE_ENV === "production" && !process.env.SEMS_API_TOKEN) {
-  throw new Error("SEMS_API_TOKEN wajib dikonfigurasi pada production");
-}
 
 const app = express();
 const routes = require("./routes");
 const db = require("./db");
 
-if (process.env.NODE_ENV === "development") {
+if (config.nodeEnv === "development") {
   const { createDevLiveReload } = require("./utils/devLiveReload");
   app.use("/dashboard", createDevLiveReload(path.join(__dirname, "dashboard")));
 }
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use(cors({ origin: allowedOrigins(), credentials: true }));
+app.use(cors());
 const powerReadingRateLimit = rateLimit({
   windowMs: 60 * 1000,
   limit: 60,
@@ -38,11 +35,11 @@ app.use("/vendor/uplot", express.static(path.join(__dirname, "node_modules/uplot
 app.use("/api/power-readings", powerReadingRateLimit);
 app.use("/", routes);
 
-// ============================================================
-// cPanel/Phusion Passenger: export app, JANGAN panggil listen
-// Passenger yang akan mengelola port secara otomatis.
-// Untuk development lokal, jalankan: node server.local.js
-// ============================================================
 db.connect();
 startScheduler();
+
+if (require.main === module) {
+  app.listen(config.port, config.host, () => console.log(`SEMS berjalan di http://${config.host}:${config.port}`));
+}
+
 module.exports = app;

@@ -1,8 +1,0 @@
-# Aktifkan Phusion Passenger (Node.js di cPanel)
-PassengerNodejs /usr/bin/node
-
-# Semua request diteruskan ke app Node.js
-Options -MultiViews
-RewriteEngine On
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteRule ^(.*)$ server.js [QSA,L]

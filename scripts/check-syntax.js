@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
 
-const roots = ['controllers', 'routes', 'utils', 'dashboard/js', 'server.js', 'server.local.js'];
+const roots = ['config', 'controllers', 'routes', 'utils', 'dashboard/js', 'server.js'];
 const files = [];
 function collect(entry) {
   if (!fs.existsSync(entry)) return;

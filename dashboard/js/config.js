@@ -1,8 +1,5 @@
-const API_BASE_URL =
-  window.location.hostname === "localhost" ||
-  window.location.hostname === "127.0.0.1"
-    ? "http://localhost:3000"
-    : window.location.origin;
+// Dashboard dan API memakai origin yang sama: localhost, IP VPS, domain, atau HTTPS.
+const API_BASE_URL = window.location.origin;
 
 const LATEST_API = `${API_BASE_URL}/api/power-readings/latest`;
 const ENERGY_API = `${API_BASE_URL}/api/power-readings/energy-today`;

@@ -1,4 +1,4 @@
-const ExcelJS = require("exceljs");
+const XlsxPopulate = require("xlsx-populate");
 const db = require("../db");
 
 function makeSheetName(name, loadId, usedNames) {
@@ -62,10 +62,7 @@ exports.exportMonthlyExcel = async (req, res) => {
       return res.status(404).json({ message: `Tidak ada data konsumsi untuk bulan ${month}` });
     }
 
-    const workbook = new ExcelJS.Workbook();
-    workbook.creator = "SEMS";
-    workbook.subject = `Laporan konsumsi listrik ${month}`;
-    workbook.created = new Date();
+    const workbook = await XlsxPopulate.fromBlankAsync();
 
     const usedSheetNames = new Set();
     let currentLoadId = null;
@@ -77,11 +74,15 @@ exports.exportMonthlyExcel = async (req, res) => {
     let previousEnergyDate = null;
     let previousEnergyMode = null;
     let legacyEnergyToday = 0;
+    let rowNumber = 2;
+    let firstWorksheet = true;
+
+    const writeRow = (sheet, row, values) => values.forEach((value, index) => sheet.cell(row, index + 1).value(value));
 
     const finishWorksheet = () => {
       if (!worksheet) return;
       const averagePower = powerCount ? powerTotal / powerCount : 0;
-      const summaryRow = worksheet.addRow([
+      writeRow(worksheet, rowNumber, [
         null,
         "Total energi (kWh) / rata-rata daya (W)",
         null,
@@ -89,28 +90,25 @@ exports.exportMonthlyExcel = async (req, res) => {
         averagePower,
         totalEnergy,
       ]);
-      summaryRow.font = { bold: true };
-      summaryRow.getCell(5).numFmt = "0.00";
-      summaryRow.getCell(6).numFmt = "0.0000";
+      worksheet.range(`A${rowNumber}:I${rowNumber}`).style({ bold: true });
+      worksheet.cell(rowNumber, 5).style("numberFormat", "0.00");
+      worksheet.cell(rowNumber, 6).style("numberFormat", "0.0000");
+      rowNumber += 1;
     };
 
     for (const row of rows) {
       if (row.load_id !== currentLoadId) {
         finishWorksheet();
         currentLoadId = row.load_id;
-        worksheet = workbook.addWorksheet(makeSheetName(row.load_name, row.load_id, usedSheetNames));
-        worksheet.columns = [
-          { header: "Tanggal", key: "date", width: 14 },
-          { header: "Nama Lampu", key: "name", width: 24 },
-          { header: "Tegangan (V)", key: "voltage", width: 16 },
-          { header: "Arus (A)", key: "current", width: 14 },
-          { header: "Daya (W)", key: "power", width: 14 },
-          { header: "Energi (kWh)", key: "energy", width: 16 },
-          { header: "Frekuensi (Hz)", key: "frequency", width: 18 },
-          { header: "Power Factor", key: "powerFactor", width: 16 },
-          { header: "Waktu", key: "time", width: 14 },
-        ];
-        worksheet.getRow(1).font = { bold: true };
+        const sheetName = makeSheetName(row.load_name, row.load_id, usedSheetNames);
+        worksheet = firstWorksheet ? workbook.sheet(0) : workbook.addSheet(sheetName);
+        firstWorksheet = false;
+        worksheet.name(sheetName);
+        const headers = ["Tanggal", "Nama Lampu", "Tegangan (V)", "Arus (A)", "Daya (W)", "Energi (kWh)", "Frekuensi (Hz)", "Power Factor", "Waktu"];
+        writeRow(worksheet, 1, headers);
+        worksheet.range("A1:I1").style({ bold: true });
+        [14, 24, 16, 14, 14, 16, 18, 16, 14].forEach((width, index) => worksheet.column(index + 1).width(width));
+        rowNumber = 2;
         totalEnergy = 0;
         powerTotal = 0;
         powerCount = 0;
@@ -120,7 +118,7 @@ exports.exportMonthlyExcel = async (req, res) => {
         legacyEnergyToday = 0;
       }
 
-      worksheet.addRow([
+      writeRow(worksheet, rowNumber, [
         row.reading_date,
         row.load_name,
         row.voltage,
@@ -131,6 +129,7 @@ exports.exportMonthlyExcel = async (req, res) => {
         row.power_factor,
         row.reading_time,
       ]);
+      rowNumber += 1;
       if (row.energy !== null && row.energy !== undefined && Number.isFinite(Number(row.energy))) {
         const readingDate = row.reading_date;
         const currentEnergy = Number(row.energy);
@@ -181,8 +180,8 @@ exports.exportMonthlyExcel = async (req, res) => {
       "Content-Disposition",
       `attachment; filename="laporan-konsumsi-${month}.xlsx"`,
     );
-    await workbook.xlsx.write(res);
-    res.end();
+    const buffer = await workbook.outputAsync();
+    res.end(buffer);
   } catch (error) {
     console.error("Gagal mengekspor laporan Excel:", error);
     if (res.headersSent) return res.destroy(error);
