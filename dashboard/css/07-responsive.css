@@ -1,0 +1,467 @@
+/* ============================================================
+   MOBILE RESPONSIVENESS — layout/spacing only, no color changes
+   ============================================================ */
+@media (max-width: 600px) {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  section[id],
+  #monitoring,
+  #rekap {
+    scroll-margin-top: 181px;
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+
+  /* ---- Page rhythm ---- */
+  .page {
+    padding: 181px 14px 48px;
+  }
+
+  .section-head {
+    margin: 32px 0 14px;
+  }
+
+  h1 {
+    font-size: 22px;
+  }
+
+  h2.section-title {
+    font-size: 17px;
+  }
+
+  /* ---- Topbar ---- */
+  .topbar-inner {
+    padding: 10px 14px;
+    gap: 10px;
+  }
+
+  .brand {
+    gap: 10px;
+  }
+
+  .brand-institution-divider {
+    display: none;
+  }
+
+  .brand-institution-logo {
+    display: none;
+  }
+
+  .brand-name {
+    font-size: 14.5px;
+  }
+
+  .brand-sub {
+    font-size: 9.5px;
+  }
+
+  .topbar-inner {
+    align-items: flex-start;
+  }
+
+  .brand {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .brand-text {
+    min-width: 0;
+  }
+
+  .brand-name,
+  .brand-sub {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .topbar-right {
+    width: 100%;
+    min-width: 0;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 8px;
+  }
+
+  .clock {
+    font-size: 11.5px;
+    min-width: 0;
+    margin-right: 0;
+    flex-shrink: 0;
+  }
+
+  .led-badge {
+    padding: 6px 10px;
+    font-size: 11px;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .toolbar-group {
+    flex-shrink: 0;
+  }
+
+  .icon-toggle {
+    padding: 7px 10px;
+    font-size: 10.5px;
+    min-height: 30px;
+  }
+
+  /* ---- Meter panel ---- */
+  .meter-panel {
+    padding: 18px 16px 16px;
+    border-radius: 16px;
+  }
+
+  .meter-note {
+    font-size: 12.5px;
+    max-width: 100%;
+  }
+
+  .meter-actions {
+    justify-content: stretch;
+  }
+
+  .meter-actions .bulk-btn {
+    width: 100%;
+  }
+
+  .meter-readouts {
+    margin-top: 20px;
+    gap: 16px;
+  }
+
+  .meter-value {
+    font-size: 28px;
+    word-break: break-word;
+  }
+
+  .meter-value-sm {
+    font-size: 22px;
+  }
+
+  /* ---- Safety legend ---- */
+  .safety-legend {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .safety-chip {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+  }
+
+  /* ---- Section headers & actions ---- */
+  .section-head {
+    align-items: flex-start;
+  }
+
+  .section-actions {
+    margin-left: 0;
+    justify-content: space-between;
+  }
+
+  .section-head-row {
+    align-items: stretch;
+  }
+
+  .bulk-btn {
+    padding: 11px 14px;
+    min-height: 42px;
+  }
+
+  /* ---- Relay grid / cards ---- */
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .card {
+    padding: 16px;
+    border-radius: 14px;
+  }
+
+  .card-top {
+    padding-bottom: 14px;
+    margin-bottom: 14px;
+  }
+
+  .btn {
+    min-height: 44px;
+    font-size: 13px;
+  }
+
+  /* ---- Charts ---- */
+  .chart-wrap {
+    padding: 14px 12px;
+    border-radius: 14px;
+  }
+
+  .chart-wrap-compact {
+    padding: 12px 12px 8px;
+  }
+
+  .chart-wrap canvas {
+    max-width: 100%;
+  }
+
+  /* ---- Monthly filter ---- */
+  .monthly-filter {
+    width: 100%;
+    gap: 8px;
+  }
+
+  .monthly-filter .select {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 11px 10px;
+    font-size: 12.5px;
+  }
+
+  /* ---- Modal ---- */
+  .modal-card {
+    padding: 18px;
+    border-radius: 16px;
+  }
+
+  .modal-head h3 {
+    font-size: 17px;
+  }
+
+  .modal-action {
+    padding: 14px 15px;
+    min-height: 48px;
+  }
+
+  /* ---- Footer ---- */
+  .page-footer {
+    margin-top: 36px;
+    font-size: 10.5px;
+    text-align: center;
+  }
+}
+
+/* Readable smart protection controls and explanatory copy. */
+.anomaly-guard-panel {
+  gap: 11px;
+  padding: 16px 17px;
+  border-radius: 14px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--amber-dim) 38%, var(--panel-2)),
+    var(--panel-2)
+  );
+  color: color-mix(in srgb, var(--text) 88%, var(--muted));
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.anomaly-guard-main {
+  gap: 12px;
+}
+
+.anomaly-guard-toggle {
+  gap: 10px;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.anomaly-guard-toggle input {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+}
+
+.anomaly-guard-details {
+  padding-top: 11px;
+}
+
+.anomaly-guard-details summary {
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.anomaly-guard-details[open] summary {
+  margin-bottom: 12px;
+  color: var(--amber);
+}
+
+.anomaly-guard-meta,
+.anomaly-guard-meta label {
+  gap: 9px;
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.anomaly-guard-meta input {
+  width: 64px;
+  min-height: 38px;
+  padding: 6px 9px;
+  border-radius: 9px;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.anomaly-guard-help,
+.anomaly-guard-message {
+  color: color-mix(in srgb, var(--text) 86%, var(--muted));
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.anomaly-guard-help {
+  font-weight: 600;
+}
+
+.anomaly-guard-presets {
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.anomaly-guard-presets button {
+  min-height: 42px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--panel-3) 82%, var(--amber-dim));
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.anomaly-guard-presets button:hover,
+.anomaly-guard-presets button:focus-visible {
+  border-color: var(--amber);
+  background: var(--amber-dim);
+  color: var(--amber);
+}
+
+@media (max-width: 600px) {
+  .anomaly-guard-panel {
+    padding: 15px;
+  }
+
+  .anomaly-guard-meta {
+    align-items: flex-start;
+  }
+
+  .anomaly-guard-presets button {
+    flex: 1 1 auto;
+  }
+}
+
+.subnav {
+  top: 74px;
+}
+
+@media (max-width: 600px) {
+  .subnav {
+    border-bottom: 0;
+    box-shadow: none;
+  }
+
+  .subnav-menu,
+  [data-theme="light"] .subnav-menu {
+    background: #7a4a38;
+    border-color: #ee7445;
+  }
+
+  .subnav-menu > #clock,
+  .subnav-menu > .toolbar-group {
+    border-color: #b8785f;
+  }
+}
+
+/* ---------- Shared page layout polish ---------- */
+.brand {
+  color: inherit;
+  text-decoration: none;
+}
+
+.page-heading {
+  max-width: 720px;
+  margin-bottom: 8px;
+}
+
+.page-heading .meter-note {
+  margin-top: 8px;
+}
+
+.page > section + section {
+  margin-top: 34px;
+}
+
+@media (min-width: 761px) {
+  .topbar-inner {
+    flex-wrap: nowrap;
+  }
+
+  .topbar-right {
+    flex-shrink: 0;
+  }
+
+  .subnav-inner {
+    justify-content: flex-start;
+  }
+
+  .subnav-menu {
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+@media (min-width: 601px) and (max-width: 900px) {
+  .topbar-inner,
+  .subnav-inner {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .page {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .subnav-item {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .meter-readouts {
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+  }
+
+  .meter-divider {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .page-heading {
+    margin-bottom: 4px;
+  }
+
+  .page > section + section {
+    margin-top: 26px;
+  }
+
+  .section-head {
+    gap: 12px;
+  }
+
+  .section-actions,
+  .monthly-filter {
+    min-width: 0;
+  }
+}

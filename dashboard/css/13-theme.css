@@ -1,0 +1,758 @@
+/* =============================================================
+   13-theme.css — Tema "Aurora": indigo + cyan, kartu lega
+   Dimuat paling akhir. Mengganti palet lewat variabel dan
+   memperlonggar kartu agar tidak terasa gepeng.
+   ============================================================= */
+
+:root,
+[data-theme="light"] {
+  --bg: #f3f5fb;
+  --panel: #ffffff;
+  --panel-2: #f1f3fa;
+  --panel-3: #e6e9f5;
+  --line: #dfe3f0;
+  --line-soft: #e9ecf6;
+  --text: #141a33;
+  --muted: #5a6385;
+  --muted-2: #8790ad;
+  --amber: #5b5bf0;
+  --amber-dim: #e8e8ff;
+  --metric-value: #4338ca;
+  --metric-glow: rgba(91, 91, 240, 0.14);
+  --cyan: #0891b2;
+  --cyan-dim: #d6f3f9;
+  --safe: #0f9d67;
+  --safe-dim: #dcf6ea;
+  --warn: #c2790a;
+  --warn-dim: #fdeccd;
+  --danger: #d9374a;
+  --danger-dim: #fde3e6;
+  --shadow-card: 0 1px 2px rgba(20, 26, 51, 0.05), 0 8px 24px rgba(20, 26, 51, 0.06);
+  --grad-accent: linear-gradient(135deg, #5b5bf0 0%, #22b8e0 100%);
+  --radius-lg: 20px;
+}
+
+[data-theme="dark"] {
+  --bg: #0a0e1f;
+  --panel: #121832;
+  --panel-2: #19203f;
+  --panel-3: #232b52;
+  --line: #28305a;
+  --line-soft: #1e2547;
+  --text: #eef1ff;
+  --muted: #a3acd0;
+  --muted-2: #7b85ad;
+  --amber: #8b8cff;
+  --amber-dim: #26295a;
+  --metric-value: #a5b4fc;
+  --metric-glow: rgba(139, 140, 255, 0.22);
+  --cyan: #38d6f0;
+  --cyan-dim: #123a49;
+  --safe: #4ade9b;
+  --safe-dim: #11392f;
+  --warn: #fbbf4a;
+  --warn-dim: #432f12;
+  --danger: #ff6b7d;
+  --danger-dim: #46202b;
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 12px 32px rgba(0, 0, 0, 0.35);
+  --grad-accent: linear-gradient(135deg, #7c7dff 0%, #38d6f0 100%);
+}
+
+/* Latar belakang: aurora halus, tanpa scanline */
+.scanline {
+  display: none;
+}
+
+[data-theme="dark"] body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(60rem 30rem at 85% -10%, rgba(99, 102, 241, 0.18), transparent 60%),
+    radial-gradient(50rem 28rem at 0% 0%, rgba(34, 184, 224, 0.1), transparent 60%);
+  background-attachment: fixed;
+}
+
+[data-theme="light"] body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(60rem 30rem at 85% -10%, rgba(99, 102, 241, 0.1), transparent 60%),
+    radial-gradient(50rem 28rem at 0% 0%, rgba(34, 184, 224, 0.08), transparent 60%);
+  background-attachment: fixed;
+}
+
+body {
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+/* ---------- Sidebar & topbar ---------- */
+.sidebar {
+  background: color-mix(in srgb, var(--panel) 94%, transparent);
+}
+
+.sidebar-link {
+  padding: 12px 14px;
+  font-size: 14.5px;
+}
+
+.sidebar-link.active {
+  background: var(--grad-accent);
+  color: #fff;
+  box-shadow: 0 8px 20px -8px rgba(91, 91, 240, 0.7);
+}
+
+.sidebar-link.active .sidebar-link-icon {
+  color: #fff;
+}
+
+.sidebar-link.active::before {
+  display: none;
+}
+
+.sidebar-institution,
+[data-theme="light"] .sidebar-institution {
+  background: #1b2146;
+}
+
+.app-topbar {
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+}
+
+/* ---------- Tipografi ---------- */
+.eyebrow {
+  display: inline-block;
+  padding: 4px 10px;
+  margin-bottom: 10px;
+  border-radius: 999px;
+  background: var(--amber-dim);
+  color: var(--amber);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+}
+
+h1 {
+  letter-spacing: -0.02em;
+}
+
+h2.section-title,
+.section-title {
+  font-size: clamp(20px, 2.2vw, 26px);
+  letter-spacing: -0.01em;
+}
+
+.meter-note {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+/* ---------- Kartu umum: lega, berlapis, tidak gepeng ---------- */
+.app-main .meter-panel,
+.app-main .chart-wrap,
+.app-main .card,
+.app-main .lamp-comparison-section {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-card);
+}
+
+.app-main .meter-panel {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(22px, 3vw, 36px);
+}
+
+.app-main .meter-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: var(--grad-accent);
+}
+
+.app-main .meter-panel-head h1 {
+  font-size: clamp(26px, 3.4vw, 40px);
+  line-height: 1.15;
+}
+
+.app-main .meter-cell {
+  min-height: 150px;
+  padding: 22px;
+  border-radius: 16px;
+  background: var(--panel-2);
+  border: 1px solid var(--line-soft);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 8px;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.app-main .meter-cell:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-card);
+}
+
+.app-main .meter-cell-lg {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--amber) 16%, var(--panel-2)), var(--panel-2));
+  border-color: color-mix(in srgb, var(--amber) 35%, var(--line));
+}
+
+.app-main .meter-label {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.app-main .meter-value {
+  color: var(--metric-value);
+  letter-spacing: -0.02em;
+}
+
+.app-main .meter-value-sm {
+  font-size: clamp(28px, 3vw, 36px);
+}
+
+.app-main .hero-details,
+.app-main details.hero-details {
+  margin-top: 20px;
+  border-radius: 14px;
+}
+
+/* ---------- Tombol ---------- */
+.app-main .bulk-btn,
+.app-main .modal-action,
+.app-main .settings-cancel-btn {
+  min-height: 44px;
+  padding: 11px 20px;
+  border-radius: 12px;
+  font-weight: 600;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    background 0.15s ease;
+}
+
+.app-main .bulk-btn:not(.danger-btn) {
+  background: var(--grad-accent);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 8px 18px -10px rgba(91, 91, 240, 0.8);
+}
+
+.app-main .bulk-btn:not(.danger-btn):hover {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 22px -10px rgba(91, 91, 240, 0.9);
+}
+
+.app-main .danger-btn {
+  background: var(--danger-dim);
+  border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent);
+  color: var(--danger);
+}
+
+/* ---------- Kartu lampu ---------- */
+.app-main #relayGrid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  gap: 20px;
+}
+
+.app-main #relayGrid .card {
+  padding: 22px;
+  border-radius: var(--radius-lg);
+  min-height: 260px;
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.app-main #relayGrid .card:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--amber) 45%, var(--line));
+}
+
+.app-main .relay-highlight {
+  gap: 12px;
+}
+
+.app-main .relay-highlight-item {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--panel-2);
+}
+
+/* ---------- Grafik: tinggi minimal agar tidak pipih ---------- */
+.app-main .chart-wrap {
+  padding: 22px;
+  min-height: 340px;
+}
+
+.app-main .chart-wrap canvas {
+  min-height: 280px;
+}
+
+.app-main .section-head {
+  margin: 0 0 20px;
+}
+
+.app-main .page > section + section,
+.app-main .page > div#monitoring {
+  margin-top: 44px;
+}
+
+/* Dua grafik monitoring: berdampingan di layar lebar, bertumpuk di layar sempit */
+.app-main #monitoring {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 28px;
+}
+
+
+.app-main #monitoring > section {
+  min-width: 0;
+  margin: 0;
+}
+
+/* Status / info chip */
+.app-main .status-info {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--panel-2);
+  border: 1px solid var(--line-soft);
+  color: var(--muted);
+}
+
+.app-main .led-badge {
+  border-radius: 999px;
+}
+
+/* Footer */
+.app-main .page-footer {
+  color: var(--muted-2);
+}
+
+/* ---------- Dialog & modal ---------- */
+.settings-dialog,
+.modal-card,
+.welcome-dialog {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  box-shadow: 0 30px 80px rgba(5, 8, 24, 0.5);
+}
+
+/* ---------- Responsif ---------- */
+@media (max-width: 1024px) {
+  .app-main .meter-cell {
+    min-height: 130px;
+    padding: 18px;
+  }
+  .app-main .chart-wrap {
+    min-height: 300px;
+    padding: 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  .app-main .meter-panel {
+    padding: 20px 16px;
+    border-radius: 18px;
+  }
+  .app-main .meter-cell {
+    min-height: 118px;
+    padding: 16px;
+  }
+  .app-main .meter-cell-lg {
+    grid-column: 1 / -1;
+  }
+  .app-main #relayGrid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .app-main .chart-wrap {
+    min-height: 260px;
+    padding: 12px;
+  }
+  .app-main .chart-wrap canvas {
+    min-height: 220px;
+  }
+  .app-main .section-actions,
+  .app-main .control-bulk-actions {
+    width: 100%;
+  }
+  .app-main .control-bulk-actions .bulk-btn {
+    flex: 1 1 0;
+  }
+  .app-main .page > section + section,
+  .app-main .page > div#monitoring {
+    margin-top: 32px;
+  }
+}
+
+/* =============================================================
+   Kartu lampu: tinggi seragam, ruang napas, warna konsisten
+   ============================================================= */
+.app-main #relayGrid {
+  align-items: stretch;
+}
+
+.app-main #relayGrid > .card,
+.app-main #relayGrid > .card:last-child:nth-child(odd) {
+  grid-column: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.app-main #relayGrid .card-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 16px;
+  margin: 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.app-main #relayGrid .card-title h3 {
+  margin: 0 0 6px;
+  font-size: 18px;
+  letter-spacing: -0.01em;
+}
+
+.app-main .bulb {
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--panel-3);
+  border: 1px solid var(--line);
+  color: var(--muted-2);
+}
+
+.app-main .bulb svg {
+  width: 26px;
+  height: 26px;
+}
+
+.app-main .bulb.on {
+  color: #f5b021;
+  background: rgba(245, 176, 33, 0.14);
+  border-color: rgba(245, 176, 33, 0.45);
+  box-shadow: 0 0 22px -4px rgba(245, 176, 33, 0.5);
+}
+
+.app-main .badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.app-main .badge.on {
+  background: var(--safe-dim);
+  color: var(--safe);
+  border: 1px solid color-mix(in srgb, var(--safe) 40%, transparent);
+}
+
+.app-main .badge.off {
+  background: var(--panel-3);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+/* Ringkasan 3 angka -> 2 kolom + durasi selebar kartu */
+.app-main #relayGrid .relay-highlight {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.app-main #relayGrid .relay-highlight-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--panel-2);
+  border: 1px solid var(--line-soft);
+}
+
+.app-main #relayGrid .relay-highlight-item:last-child {
+  grid-column: 1 / -1;
+}
+
+.app-main #relayGrid .relay-highlight-label {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.app-main #relayGrid .relay-highlight-item strong {
+  font-size: 19px;
+  line-height: 1.3;
+  color: var(--text);
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.app-main .relay-value-unit,
+.app-main .lamp-comparison-total {
+  color: var(--cyan);
+}
+
+.app-main .anomaly-guard-panel {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--panel-2);
+  border: 1px solid var(--line-soft);
+}
+
+.app-main .relay-details,
+.app-main details.hero-details {
+  border: 1px solid var(--line-soft);
+  border-radius: 14px;
+  background: var(--panel-2);
+}
+
+/* Tombol aksi */
+.app-main #relayGrid .actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.app-main #relayGrid .btn {
+  width: 100%;
+  min-height: 46px;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 14px;
+  box-shadow: none;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    background 0.15s ease;
+}
+
+.app-main #relayGrid .btn:hover {
+  transform: translateY(-1px);
+}
+
+.app-main #relayGrid .btn.off {
+  background: var(--grad-accent);
+  border: 0;
+  color: #fff;
+  box-shadow: 0 10px 20px -10px rgba(91, 91, 240, 0.85);
+}
+
+.app-main #relayGrid .btn.on {
+  background: var(--danger-dim);
+  border: 1px solid color-mix(in srgb, var(--danger) 50%, transparent);
+  color: var(--danger);
+}
+
+.app-main #relayGrid .btn.schedule-btn {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--text);
+}
+
+.app-main #relayGrid .btn.schedule-btn:hover {
+  background: var(--panel-2);
+}
+
+/* Perbaikan detail kartu lampu */
+.app-main #relayGrid .relay-highlight-item {
+  border-left: 1px solid var(--line-soft);
+  overflow: visible;
+}
+
+.app-main #relayGrid .daily-cost-value,
+.app-main #relayGrid .daily-cost-value.is-estimated,
+.app-main #relayGrid .relay-highlight-item .sensor-loading {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--muted);
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+.app-main .control-summary strong,
+.app-main .control-summary b,
+.app-main .control-summary .count,
+.app-main .status-info strong {
+  color: var(--cyan);
+}
+
+.app-main .relay-highlight-item [data-live-timer] {
+  color: var(--text);
+}
+
+.app-main #relayGrid .relay-highlight-item strong *,
+.app-main #relayGrid .relay-highlight-item [data-live-timer] {
+  color: var(--text);
+}
+.app-main #relayGrid .relay-highlight-item {
+  border-left-width: 1px !important;
+}
+
+.app-main .meter-cell {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+/* Ringkasan status lampu: terbaca di kedua tema */
+.app-main #statusInfo.control-summary,
+.app-main .control-summary {
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 14px;
+}
+
+.app-main .control-summary *,
+.app-main .control-summary strong,
+.app-main .control-summary b {
+  color: var(--text);
+}
+
+.app-main .control-summary span:first-child,
+.app-main .control-summary strong:first-child {
+  color: var(--cyan);
+}
+
+.app-main .control-summary .summary-on-count,
+.app-main .control-summary .summary-watts {
+  color: var(--cyan) !important;
+  font-weight: 700;
+}
+.app-main .control-summary .summary-separator {
+  color: var(--muted-2) !important;
+}
+
+
+/* =============================================================
+   Grid kartu lampu: maks 3 kolom, baris terakhir meregang rata
+   (6 kolom virtual: kartu = 2 kolom; sisa 2 kartu = 3 kolom; sisa 1 = penuh)
+   ============================================================= */
+.app-main #relayGrid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 20px;
+  align-items: stretch;
+}
+
+.app-main #relayGrid > .card {
+  grid-column: span 2;
+  min-width: 0;
+}
+
+/* sisa 2 kartu di baris terakhir -> masing-masing setengah lebar */
+.app-main #relayGrid > .card:nth-last-child(2):nth-child(3n + 1),
+.app-main #relayGrid > .card:nth-last-child(2):nth-child(3n + 1) + .card {
+  grid-column: span 3;
+}
+
+/* sisa 1 kartu di baris terakhir -> selebar penuh */
+.app-main #relayGrid > .card:last-child:nth-child(3n + 1) {
+  grid-column: 1 / -1;
+}
+
+/* Tinggi bagian atas kartu disamakan agar isi sejajar saat hidup/mati */
+.app-main #relayGrid .anomaly-guard-panel {
+  min-height: 142px;
+}
+
+.app-main #relayGrid .relay-highlight-item {
+  min-height: 92px;
+}
+
+/* Layar menengah: 2 kolom, kartu ganjil terakhir meregang penuh */
+@media (max-width: 1279px) {
+  .app-main #relayGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .app-main #relayGrid > .card,
+  .app-main #relayGrid > .card:nth-last-child(2):nth-child(3n + 1),
+  .app-main #relayGrid > .card:nth-last-child(2):nth-child(3n + 1) + .card,
+  .app-main #relayGrid > .card:last-child:nth-child(3n + 1) {
+    grid-column: auto;
+  }
+  .app-main #relayGrid > .card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Mobile: 1 kolom */
+@media (max-width: 700px) {
+  .app-main #relayGrid {
+    grid-template-columns: 1fr;
+  }
+  .app-main #relayGrid > .card,
+  .app-main #relayGrid > .card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .app-main #relayGrid .anomaly-guard-panel {
+    min-height: 0;
+  }
+}
+
+/* =============================================================
+   Grafik monitoring: tiap grafik satu blok penuh sendiri-sendiri
+   ============================================================= */
+.app-main #monitoring {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.app-main #monitoring > section {
+  width: 100%;
+  margin: 0;
+  padding: clamp(18px, 2.4vw, 28px);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.app-main #monitoring > section .chart-wrap {
+  min-height: 360px;
+  padding: 8px 0 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.app-main #monitoring > section .chart-wrap canvas {
+  min-height: 320px;
+}
+
+@media (max-width: 640px) {
+  .app-main #monitoring > section {
+    padding: 16px 14px;
+  }
+  .app-main #monitoring > section .chart-wrap {
+    min-height: 260px;
+  }
+  .app-main #monitoring > section .chart-wrap canvas {
+    min-height: 240px;
+  }
+}

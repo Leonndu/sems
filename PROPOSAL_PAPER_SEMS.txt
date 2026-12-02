@@ -1,0 +1,624 @@
+PROPOSAL PAPER
+
+RANCANG BANGUN SISTEM MONITORING DAN KONTROL KONSUMSI ENERGI LISTRIK BERBASIS INTERNET OF THINGS MENGGUNAKAN ESP32, PZEM-004T, DAN DASHBOARD WEB
+
+Nama Penulis : [Isi nama]
+Program Studi : [Isi program studi]
+Institusi : [Isi nama institusi]
+Tahun : 2026
+
+CATATAN PENGGUNAAN DOKUMEN
+Dokumen ini disusun dari pemeriksaan source code dan berkas dokumentasi project SEMS di repository. Bagian fitur dan implementasi menjelaskan apa yang tampak pada kode; bagian pengujian merupakan rancangan yang masih harus dilaksanakan. Tidak ada hasil akurasi, keberhasilan uji pengguna, atau penghematan energi yang dikarang di sini. Lengkapi identitas, lokasi studi, spesifikasi perangkat yang benar-benar dipakai, data uji, dan format penulisan kampus sebelum diserahkan.
+
+============================================================
+RINGKASAN PROPOSAL
+============================================================
+
+Pemantauan energi yang hanya mengandalkan meter konvensional atau pemeriksaan manual dapat menyulitkan pengguna untuk mengetahui perubahan daya, energi, biaya perkiraan, serta status beban listrik secara berkala. Proposal ini mengembangkan dan mengevaluasi SEMS (Smart Energy Monitoring System), yaitu sistem monitoring dan kontrol energi listrik berbasis Internet of Things (IoT). Perangkat ESP32 membaca parameter listrik melalui modul PZEM-004T, mengirim data ke server melalui HTTP, dan mengambil status relay dari server. Backend Node.js/Express menyimpan data ke MySQL serta menyediakan API untuk dashboard web. Dashboard menampilkan daya (W), energi (kWh), perkiraan biaya (Rp), status koneksi, grafik historis, kontrol relay, jadwal relay, peringatan pemakaian, dan ekspor laporan.
+
+Metode pengembangan yang diusulkan adalah Design Science Research (DSR) yang berorientasi pada pembuatan dan evaluasi artefak. Tahap penelitian meliputi identifikasi masalah, penetapan tujuan solusi, perancangan, implementasi, demonstrasi, evaluasi, dan komunikasi hasil. Evaluasi sistem dirancang melalui uji fungsional black-box, pembandingan pembacaan energi terhadap meter referensi, pengukuran latensi dan kelengkapan data, pengujian kendali/jadwal, serta uji kegunaan terhadap pengguna umum. Hasil evaluasi belum tersedia dan harus diisi setelah pengumpulan data.
+
+Kontribusi yang diharapkan adalah rancangan sistem terpadu yang memberi pengguna informasi per beban, riwayat bertimestamp, perkiraan biaya berdasarkan tarif yang diatur, dan kendali jarak jauh. Sistem juga menerapkan aturan perlindungan lonjakan daya berbasis median baseline per beban. Penelitian tidak mengasumsikan bahwa perkiraan biaya sama dengan tagihan resmi PLN dan tidak menyimpulkan bahwa sistem otomatis menghemat energi sebelum pengujian perilaku dan konsumsi dilakukan.
+
+Kata kunci: Internet of Things, monitoring energi, ESP32, PZEM-004T, relay, dashboard, energi listrik.
+
+============================================================
+BAB I. PENDAHULUAN
+============================================================
+
+1.1 Latar Belakang
+
+Energi listrik digunakan oleh berbagai peralatan rumah tangga, ruang kerja, dan fasilitas pendidikan. Pengguna sering kali mengetahui total biaya setelah periode penagihan berakhir, sedangkan informasi tentang kapan daya meningkat, beban mana yang menyala, dan seberapa lama perangkat aktif tidak selalu tersedia secara mudah. Keterbatasan informasi tersebut dapat mengurangi kemampuan pengguna untuk mengambil keputusan berdasarkan data.
+
+Perkembangan mikrokontroler dan komunikasi jaringan memungkinkan pengukuran parameter listrik dikirim secara berkala ke sistem penyimpanan dan dashboard. ESP32 menyediakan konektivitas Wi-Fi dan antarmuka komunikasi untuk sensor meter. Modul PZEM-004T pada rancangan ini menyediakan pembacaan tegangan, arus, daya aktif, energi kumulatif, frekuensi, dan faktor daya. Relay memungkinkan status beban dikendalikan dari sistem web melalui server.
+
+Project SEMS telah memiliki alur dari perangkat ESP32, API Node.js/Express, basis data MySQL, hingga dashboard web. Pengguna dapat melihat ringkasan, memeriksa setiap relay, membaca grafik daya dan biaya, melihat riwayat dan rekap, mengatur tarif dan batas pemakaian, membuat jadwal, menerima notifikasi, serta memakai perlindungan lonjakan daya. Karena project sudah memuat sejumlah fungsi, penelitian perlu menilai bukan hanya apakah halaman dapat dibuka, tetapi juga akurasi pembacaan, keterlambatan data, penanganan data kosong, keberhasilan kontrol, keamanan operasional, dan keterpahaman antarmuka.
+
+Beberapa hal harus diperhatikan ketika menafsirkan data. Nilai W adalah daya pada saat pembacaan, sedangkan kWh adalah energi terakumulasi. Nilai rupiah di dashboard merupakan perkiraan hasil tarif yang dikonfigurasi. Status perangkat yang lama tidak menerima heartbeat berbeda dari status relay menyala atau mati. Grafik hanya dapat menggambarkan data yang tercatat; celah bukan bukti bahwa konsumsi bernilai nol. Proposal ini memasukkan pembedaan tersebut sebagai prinsip desain dan aspek evaluasi.
+
+1.2 Identifikasi Masalah
+
+1. Pengguna memerlukan cara untuk melihat konsumsi daya dan energi per beban tanpa membaca meter secara manual.
+2. Pengguna memerlukan informasi waktu pembacaan terakhir agar data lama tidak dianggap sebagai data realtime.
+3. Informasi energi, daya, dan biaya memiliki satuan serta makna berbeda sehingga perlu disajikan dengan penjelasan yang mudah dipahami.
+4. Pengguna memerlukan kontrol relay dan jadwal otomatis yang dapat berjalan melalui server.
+5. Data historis diperlukan untuk meninjau perubahan konsumsi, tetapi kualitas analisis bergantung pada kelengkapan timestamp dan kesinambungan pembacaan.
+6. Sistem perlindungan lonjakan daya membutuhkan aturan yang transparan serta dapat diuji, bukan kesimpulan berbasis model yang tidak dijelaskan.
+7. Kinerja perangkat, jaringan, sensor, server, dan antarmuka perlu dievaluasi secara terukur sebelum efektivitas sistem diklaim.
+
+1.3 Rumusan Masalah
+
+1. Bagaimana merancang sistem IoT yang mengumpulkan, menyimpan, dan menampilkan parameter listrik untuk beberapa beban secara bertimestamp?
+2. Bagaimana sistem menghitung dan menampilkan daya, energi, serta perkiraan biaya dengan membedakan pembacaan aktual dan keadaan data yang tidak tersedia atau sudah lama?
+3. Bagaimana membangun fungsi kontrol relay, jadwal relay, notifikasi batas pemakaian, dan perlindungan lonjakan daya dalam satu aplikasi?
+4. Bagaimana mengukur fungsionalitas, akurasi pembacaan, latensi, kelengkapan data, reliabilitas, dan keterpahaman sistem?
+
+1.4 Tujuan Penelitian
+
+1. Mendeskripsikan dan menyempurnakan artefak SEMS yang mengintegrasikan sensor, mikrokontroler, server, basis data, dan dashboard.
+2. Menguji alur pengiriman dan penyimpanan data tegangan, arus, daya, energi, frekuensi, serta faktor daya.
+3. Mengevaluasi hasil ukur energi sistem terhadap alat ukur referensi yang sesuai.
+4. Mengukur latensi dari pembacaan perangkat sampai informasi tersedia pada dashboard serta tingkat kelengkapan sampel.
+5. Menguji kontrol relay, aksi massal, jadwal, reset meter, dan aturan perlindungan menggunakan skenario yang aman.
+6. Menilai apakah tampilan dan istilah dashboard dapat dipahami oleh pengguna sasaran.
+
+1.5 Manfaat Penelitian
+
+Manfaat bagi pengguna:
+- Mendapat informasi konsumsi per beban, bukan hanya angka total.
+- Dapat mengetahui waktu pembacaan terakhir dan status koneksi perangkat.
+- Dapat mengatur batas perkiraan biaya, jadwal, dan kontrol beban dari dashboard.
+- Dapat meninjau data historis dan mengunduh laporan untuk analisis.
+
+Manfaat akademik:
+- Menjadi studi penerapan IoT untuk akuisisi dan visualisasi energi pada skala prototipe.
+- Menyediakan rancangan evaluasi berbasis pembandingan meter, pengukuran latensi, kelengkapan data, pengujian fungsi, serta evaluasi kegunaan.
+- Menyediakan artefak dan dokumentasi yang dapat dikembangkan untuk penelitian lanjutan tentang estimasi, deteksi anomali, atau pengelolaan energi.
+
+Manfaat teknis:
+- Menjadi contoh arsitektur yang memisahkan perangkat, layanan API, penyimpanan, logika pengolahan, dan UI.
+- Menyediakan titik awal untuk pengujian keamanan, skala data, dan integrasi aplikasi seluler.
+
+1.6 Batasan Penelitian
+
+1. Objek sistem pada source code saat ini adalah lima beban/relay bernama In-lite, Osram, Philips, Hannochs, dan Nerolight. Nama dapat disesuaikan dengan penempatan lapangan.
+2. Firmware menggunakan ESP32 dan lima modul PZEM-004T; spesifikasi unit, versi, rasio CT, kelas akurasi, dan konfigurasi final harus dicatat dari perangkat aktual.
+3. Data yang dapat dikirim mencakup tegangan (V), arus (A), daya aktif (W), energi kumulatif (kWh), frekuensi (Hz), dan faktor daya.
+4. Komunikasi pada sketch yang ada menggunakan Wi-Fi dan HTTP biasa. Implementasi TLS dan rancangan autentikasi pengguna bukan bagian yang dapat dianggap telah selesai hanya dari adanya API token.
+5. Tarif listrik disimpan sebagai pengaturan aplikasi/browser dan digunakan untuk perkiraan. Angka bukan tagihan resmi dan tidak otomatis mencerminkan seluruh komponen biaya PLN.
+6. Modul deteksi anomali yang ada adalah aturan ambang berbasis median baseline, bukan machine learning.
+7. Penelitian tidak menyatakan penghematan energi atau peningkatan perilaku sebelum dilakukan uji pengguna dan pengukuran konsumsi sebelum-sesudah.
+8. Definisi rentang “24 jam” pada tiap grafik perlu dinyatakan secara konsisten. Endpoint daya live mengambil jendela 24 jam bergulir; dashboard utama membentuk sumbu hari kalender dari 00:00 sampai 23:59 dan memilih sampel yang sesuai dengan label hari tersebut. Perbedaan ini perlu diselaraskan atau dijelaskan pada versi penelitian.
+
+1.7 Kebaruan dan Posisi Penelitian
+
+Penelitian IoT untuk monitoring energi dengan ESP32, meter listrik, dashboard, dan notifikasi telah ada. Karena itu, penelitian ini tidak mengklaim sebagai sistem pertama. Nilai pembeda yang dapat diuji adalah integrasi spesifik SEMS untuk beberapa relay/beban dengan penyimpanan MySQL, pencatatan sesi relay, jadwal yang berjalan pada server, grafik daya/biaya, kontrol, ekspor Excel, notifikasi batas, dan aturan proteksi anomali berbasis baseline per beban. Pembedaan status koneksi dan timestamp data terakhir juga dapat dijadikan fokus desain agar pengguna mengetahui apakah angka masih aktual.
+
+Kebaruan akhir harus dipastikan lewat tinjauan pustaka sistematis pada database akademik yang disetujui kampus. Bandingkan sekurang-kurangnya sensor/meter, jumlah beban, metode komunikasi, fungsi kontrol, penyimpanan historis, metode analisis, evaluasi akurasi, evaluasi usability, serta batasan penelitian terdahulu.
+
+============================================================
+BAB II. LANDASAN TEORI DAN TINJAUAN PUSTAKA
+============================================================
+
+2.1 Internet of Things
+
+Internet of Things merupakan pendekatan yang menghubungkan perangkat fisik, sensor, jaringan, layanan pemrosesan, dan aplikasi untuk bertukar data. Pada SEMS, perangkat ESP32 bertindak sebagai node akuisisi dan pengendali; backend menjadi layanan API dan pemrosesan; MySQL menyimpan pembacaan; browser menampilkan status dan visualisasi. Sistem ini menggunakan pola komunikasi request-response HTTP. Pengiriman berkala dari ESP32 dan polling berkala dashboard membuat data diperbarui tanpa pengguna harus memuat ulang halaman secara manual.
+
+2.2 ESP32
+
+ESP32 digunakan sebagai pengendali perangkat. Sketch SEMS menghubungkan Wi-Fi, membaca modul PZEM pada antarmuka serial, membentuk JSON, mengirim heartbeat, mengambil status relay, dan memeriksa perintah reset energi. Sketch nyata memuat lima konfigurasi sensor dan lima output relay. Interval yang ditetapkan di sketch saat ini: pengiriman daya sekitar setiap 10 detik, pembaruan relay sekitar setiap 3 detik, heartbeat sekitar setiap 10 detik, dan pemeriksaan flag reset sekitar setiap 10 detik. Angka ini merupakan konfigurasi perangkat yang perlu diverifikasi pada unit eksperimen.
+
+2.3 PZEM-004T dan Parameter Listrik
+
+Parameter utama yang digunakan:
+- Tegangan (V): beda potensial listrik pada titik ukur.
+- Arus (A): besar arus listrik yang mengalir.
+- Daya aktif (W): laju pemakaian energi pada saat pengukuran.
+- Energi (kWh): akumulasi energi selama suatu periode.
+- Frekuensi (Hz): frekuensi sistem AC.
+- Faktor daya: ukuran hubungan daya aktif dengan daya semu.
+
+Angka nol harus ditafsirkan berdasarkan status sampel. Nilai 0 W yang dikirim sensor adalah pengukuran; tidak adanya sampel bukan pengukuran 0 W. Tampilan penelitian perlu membawa timestamp dan status kualitas agar keduanya tidak tercampur.
+
+2.4 Energi dan Perkiraan Biaya
+
+Jika energi berasal dari selisih pencacah meter:
+
+Delta_E (kWh) = E_sekarang - E_sebelumnya
+
+Pada source code, fungsi meterDelta mengidentifikasi kondisi pencacah yang turun. Jika nilai terbaru lebih kecil dari sebelumnya, fungsi menganggap meter mungkin di-reset dan memakai nilai saat ini sebagai energi sejak reset. Kondisi ini harus dicatat karena asumsi reset dapat memengaruhi interpretasi energi.
+
+Jika energi dihitung dari daya rata-rata dalam interval waktu:
+
+E (kWh) = P (W) x t (jam) / 1000
+
+Perkiraan biaya:
+
+Biaya (Rp) = Energi (kWh) x Tarif (Rp/kWh)
+
+Utilitas energi SEMS mengimplementasikan rumus daya-waktu dan biaya-energi. Ringkasan biaya di aplikasi menggunakan pilihan tarif. Akurasi biaya bergantung pada akurasi meter, kesinambungan sampel, kebijakan tarif yang diatur, serta apakah komponen biaya lain ikut dimasukkan.
+
+Proyeksi biaya akhir bulan pada utilitas:
+
+Proyeksi = biaya teramati / hari teramati x jumlah hari dalam bulan
+
+Ini adalah ekstrapolasi linear sederhana, bukan prediksi berbasis pola musiman atau model statistik. Hasil harus diberi label sebagai estimasi.
+
+2.5 Sistem Relay dan Jadwal
+
+Relay berfungsi sebagai aktuator yang memutus atau menghubungkan beban. Pada sketch saat ini output bersifat aktif LOW: relay ON dikirim sebagai LOW dan OFF sebagai HIGH. Perintah kontrol disimpan/diperbarui melalui server, lalu perangkat mengambil status relay secara berkala. Jadwal dieksekusi di sisi server dalam zona waktu Asia/Jakarta, diperiksa berkala setiap 10 detik, dan memiliki pemeriksaan jadwal terlewat pada startup. Jadwal dapat berupa tindakan ON atau OFF, satu kali atau berulang harian.
+
+2.6 Kualitas Data dan Status Koneksi
+
+Modul dataQuality memberi kategori pembacaan: online, stale, unavailable, atau invalid. Ambang bawaan data stale adalah 120 detik dan dapat diubah melalui environment variable SEMS_STALE_SECONDS. Ambang yang sama dipakai oleh status heartbeat dan total daya real-time. Kartu lampu mengosongkan nilai sensor serta menampilkan peringatan saat pembacaan melewati ambang tersebut.
+
+2.7 Deteksi Anomali Berbasis Median
+
+Modul anomalyDetector membentuk baseline per beban dari pembacaan daya valid selama tujuh hari terakhir. Baseline dihitung memakai median dan baru diperbarui jika tersedia sekurang-kurangnya 20 data. Untuk sebuah pembacaan, ambang dihitung:
+
+Ambang_W = Median_baseline x (1 + persentase_toleransi/100)
+
+Nilai persentase bawaan pada tabel adalah 30%. Jika proteksi aktif, beban menyala, dan daya melampaui ambang, sistem meminta relay OFF, mencatat kejadian pada anomaly_logs, dan mencoba mengirim notifikasi. Ini adalah algoritma aturan ambang, bukan klasifikasi AI/ML dan belum membuktikan bahwa lonjakan berarti kondisi berbahaya. Evaluasi perlu menguji false positive dan false negative dengan skenario terkontrol.
+
+2.8 Dashboard dan Visualisasi
+
+Dashboard menggunakan Chart.js. Grafik daya saat ini menempatkan pembacaan aktual pada timeline; area sebelum pembacaan pertama diberi penanda tidak ada data. Bila titik sampel jarang, garis penghubung dapat dibedakan dari interval tanpa sampel. Garis penghubung antar dua pembacaan tidak berarti sensor mengukur setiap saat di antaranya. Sumbu grafik, tooltip, dan label satuan harus konsisten.
+
+2.9 Studi Terdahulu dan Celah Penelitian
+
+1. Islam, Sarker, Mazumder, dan Ranim (2020) mengusulkan pemantauan meter energi IoT berbiaya rendah dengan Arduino Uno, sensor optik, jaringan nirkabel, dan aplikasi Android. Studi ini relevan sebagai contoh pengiriman data meter ke aplikasi untuk mengurangi pemeriksaan manual.
+2. Dagsa, Cillo, Raper, dan Montil (2023) membahas monitoring dan kontrol energi satu fase menggunakan PZEM004T, ESP32 TTGO TCALL, relay, dan contactor. Artikel melaporkan evaluasi terhadap watt-hour meter; nilai hasil yang diklaim oleh artikel tersebut tidak boleh dianggap sebagai hasil SEMS.
+3. El-Khozondar dkk. (2024) membahas sistem monitoring energi berbasis ESP32 dengan informasi energi dan notifikasi WhatsApp. Studi tersebut menjadi pembanding untuk integrasi pemantauan dan pemberitahuan jarak jauh.
+4. Chart.js menyediakan opsi spanGaps dan pengaturan segmen untuk membuat jeda data terlihat berbeda pada grafik garis. Pemilihan opsi visual adalah bagian dari implementasi, sedangkan makna tiap celah harus ditentukan oleh desain sistem.
+5. ISO/IEC 25010:2023 merupakan model kualitas produk perangkat lunak yang dapat dijadikan kerangka pemilihan karakteristik evaluasi. Penelitian ini dapat mengambil karakteristik yang relevan seperti functional suitability, performance efficiency, usability, reliability, security, dan compatibility; instrumen serta subkarakteristik perlu disesuaikan dengan ruang lingkup penelitian.
+
+Celah yang hendak diteliti bukan sekadar “membuat dashboard IoT”, melainkan menguji keterpaduan monitoring per beban, kendali relay/jadwal, kejelasan data stale dan timestamp, serta konsistensi hasil ukur dan biaya pada konteks uji yang ditentukan.
+
+============================================================
+BAB III. METODOLOGI PENELITIAN
+============================================================
+
+3.1 Jenis dan Pendekatan Penelitian
+
+Penelitian yang diusulkan adalah penelitian rekayasa sistem dengan pendekatan Design Science Research (DSR). DSR dipilih karena luaran utama berupa artefak teknologi yang dibangun untuk menjawab kebutuhan nyata lalu dievaluasi. Tahapan DSR yang dipakai: (1) identifikasi masalah dan motivasi, (2) penetapan tujuan solusi, (3) desain dan pengembangan, (4) demonstrasi, (5) evaluasi, dan (6) komunikasi. Pengembangan dilakukan iteratif: hasil uji dipakai untuk memperbaiki fungsi, data, dan antarmuka. Gunakan Peffers dkk. sebagai rujukan metodologi, lalu sesuaikan nama tahap dengan pedoman kampus.
+
+3.2 Objek, Lokasi, dan Waktu
+
+Objek penelitian: prototipe SEMS yang terdiri dari ESP32, modul PZEM-004T, relay, server Node.js/Express, basis data MySQL, dan dashboard. Lokasi uji: [isi lokasi]. Lama pengambilan data: [isi durasi], dengan sesi uji mencakup keadaan OFF, beban rendah, beban menengah, beberapa beban aktif, kehilangan koneksi, dan pemulihan koneksi. Jumlah perangkat, jenis lampu/beban, rating relay, dan alat pembanding wajib dicatat pada laporan final.
+
+3.3 Diagram Arsitektur Sistem
+
+[Beban listrik]
+      |
+      +--> [PZEM per beban] --serial--> [ESP32]
+                                      |  Wi-Fi / HTTP
+                     heartbeat, data |  polling status relay/reset
+                                      v
+                              [API Node.js/Express]
+                                |             ^
+                        INSERT/SELECT         | GET/POST/PATCH
+                                v             |
+                              [MySQL] <--> [Dashboard web]
+                                           Chart.js / browser
+                                |
+                                +--> [Penjadwal relay]
+                                +--> [Aturan anomali]
+                                +--> [Notifikasi]
+
+Alur kontrol arah balik: pengguna -> dashboard -> API -> perubahan status tersimpan -> ESP32 mengambil status -> GPIO relay -> beban. Respons UI tidak boleh dianggap bukti relay fisik berpindah sebelum status perangkat diperiksa.
+
+3.4 Perangkat dan Perangkat Lunak
+
+Perangkat keras yang perlu dicatat:
+- Board ESP32: [model, versi board, firmware commit].
+- Sensor energi PZEM-004T: lima unit pada sketch nyata; catat versi sensor dan konfigurasi komunikasi.
+- Modul relay: lima kanal pada sketch; catat rating tegangan/arus dan karakteristik aktif-low.
+- Beban uji: [jenis, daya nameplate, jumlah].
+- Meter pembanding: [merek, model, resolusi, status kalibrasi].
+- Router/access point: [model, band, kualitas sinyal], bila tersedia.
+
+Perangkat lunak yang terbaca dari project:
+- ESP32 Arduino/C++ dengan library PZEM004Tv30 dan ArduinoJson.
+- Node.js dan Express sebagai layanan HTTP.
+- MySQL dengan driver mysql2 sebagai penyimpanan.
+- Chart.js untuk grafik pada halaman web.
+- ExcelJS untuk ekspor laporan bulanan.
+- Capacitor sebagai pembungkus Android/WebView; alamat server harus diatur agar dapat dijangkau ponsel.
+
+Versi aktual dan hasil instalasi harus diambil dari perangkat dan lockfile ketika penelitian dimulai. Jangan menuliskan versi library yang tidak diverifikasi.
+
+3.5 Fitur Sistem yang Dikaji
+
+A. Dashboard utama
+- Ringkasan biaya perkiraan hari ini, energi, daya aktif, dan status pemakaian.
+- Kartu status lima relay/beban.
+- Pengaturan tarif, batas waspada, batas tinggi/boros, target biaya bulanan, dan nomor notifikasi.
+- Perbandingan pemakaian energi per lampu.
+- Grafik daya aktual dan grafik perkiraan biaya harian.
+- Tema terang/gelap serta bahasa Indonesia/Inggris.
+
+B. Kontrol dan otomatisasi
+- ON/OFF relay individual dan aksi massal.
+- Status koneksi perangkat berdasarkan heartbeat.
+- Durasi sesi menyala dan biaya sesi pada kartu beban berdasarkan data meter.
+- Jadwal ON/OFF satu kali atau berulang harian.
+- Perlindungan anomali daya berbasis median dan persentase ambang.
+
+C. Monitoring, riwayat, dan rekap
+- Data daya per menit untuk grafik monitoring (agregat dari sampel per beban yang dipilih pada menit tersebut).
+- Energi harian yang dikelompokkan per jam atau bucket 30 menit sesuai endpoint yang dipilih.
+- Grafik tegangan harian dan rekap bulanan.
+- Rekap biaya/energi dan ekspor Excel per bulan.
+- Timestamp data terakhir serta informasi data lama/tidak tersedia.
+
+D. Operasional perangkat
+- Heartbeat ESP32.
+- Pembacaan berkala sensor PZEM.
+- Sinkronisasi status relay dari server.
+- Flag perintah reset energi PZEM.
+- Sketch demo pengirim data dummy untuk uji koneksi dan alur dashboard; sketch demo bukan perangkat pengukuran dan tidak mengendalikan relay fisik.
+
+3.6 Metode Pengolahan Data
+
+1. Akuisisi: baca parameter masing-masing PZEM dan tandai pembacaan valid atau tidak valid di firmware.
+2. Pembentukan payload: susun JSON berisi device_id dan array pembacaan dengan load_id, V, A, W, kWh, Hz, serta faktor daya.
+3. Validasi API: verifikasi device_id, array pembacaan, load_id unik/positif, dan nilai numerik non-negatif.
+4. Persistensi: simpan sampel ke power_readings dengan timestamp server created_at dan relasi ke loads.
+5. Agregasi: gunakan SQL untuk menghitung nilai terbaru, selisih meter energi, rata-rata tegangan/daya, serta pengelompokan per jam/bucket.
+6. Visualisasi: dashboard mengambil API secara berkala; sumbu dan tooltip menghubungkan nilai dengan waktu pengukuran.
+7. Status data: klasifikasikan umur data menggunakan timestamp; jangan mengubah data kosong menjadi nol pengukuran.
+8. Estimasi rupiah: kalikan energi yang terukur dengan tarif konfigurasi yang berlaku di aplikasi.
+9. Analisis anomali: perbarui median baseline 7 hari dengan syarat minimum 20 pembacaan; bandingkan daya berikutnya terhadap ambang baseline.
+10. Notifikasi: saat status biaya berpindah kategori atau aturan anomali terpicu, sistem mencoba mengirim WhatsApp melalui penyedia gateway yang digunakan project.
+
+3.7 Variabel dan Definisi Operasional
+
+Variabel teknis utama:
+- Tegangan sensor, V (volt).
+- Arus sensor, I (ampere).
+- Daya sensor, P (watt).
+- Energi meter, E (kilowatt-hour).
+- Waktu akuisisi dan waktu penerimaan server (timestamp).
+- Status relay (ON/OFF).
+- Status koneksi (online/offline atau stale/unavailable sesuai komponen).
+- Latensi end-to-end (detik): waktu data muncul di dashboard dikurangi waktu pembacaan/peristiwa yang disepakati.
+- Error energi (%): selisih energi SEMS terhadap meter pembanding dibagi nilai meter pembanding, dikali 100%.
+- Kelengkapan sampel (%): jumlah sampel valid yang tersimpan dibagi jumlah sampel yang diharapkan, dikali 100%.
+- Keberhasilan fungsi (%): jumlah skenario yang lulus dibagi jumlah skenario yang diuji, dikali 100%.
+- Skor usability: dihitung dari instrumen yang dipilih dan dijelaskan; jangan mencampur skala tanpa normalisasi.
+
+3.8 Rancangan Pengujian
+
+Repository juga memiliki skrip assertion sederhana pada test/dataQuality.test.js, test/energyMath.test.js, dan test/phase3.test.js. Keberadaan skrip ini bukan bukti bahwa seluruh fungsi telah diuji atau lulus; package.json saat ini belum mendefinisikan perintah npm test. Pada penelitian, catat perintah uji yang benar-benar dijalankan, versi kode, keluaran aktual, dan skenario yang belum tercakup.
+
+Pengujian A: uji fungsional black-box
+Skenario minimal:
+1. Dashboard membuka dan memperoleh status server/database.
+2. Payload sensor yang lengkap disimpan.
+3. Payload kosong, load_id duplikat, negatif, atau nilai numerik tidak valid ditolak.
+4. Data terbaru tiap beban tampil sesuai nilai dan timestamp yang disimpan.
+5. Energi nol aktual dibedakan dari belum ada sampel.
+6. Grafik daya menempatkan titik pada waktu yang sesuai dan menandai celah data.
+7. Pengaturan tarif/batas dapat disimpan dan digunakan menghitung perkiraan biaya.
+8. Kontrol ON/OFF individual dan bulk mengubah status server dan status perangkat.
+9. Jadwal satu kali dan jadwal harian mengeksekusi aksi pada waktu WIB yang ditentukan.
+10. Status stale/offline muncul setelah melewati ambang waktu.
+11. Proteksi lonjakan hanya aktif ketika fitur dinyalakan dan kondisi ambang terpenuhi.
+12. Notifikasi dikirim saat transisi status yang dirancang, dan kegagalan gateway tidak menghentikan penerimaan data utama.
+13. Ekspor Excel menghasilkan file dengan rentang bulan yang dipilih dan data yang sesuai.
+14. Reset energi hanya berjalan setelah tindakan yang dirancang dan dampak penghapusan datanya dicatat.
+
+Pengujian B: validasi pengukuran
+- Bandingkan pembacaan energi kumulatif SEMS dan meter referensi pada titik waktu awal/akhir yang sama.
+- Uji beberapa tingkat beban dan durasi yang disepakati.
+- Ambil sekurang-kurangnya [n] pengamatan per kondisi; tentukan n berdasar rancangan sampling/pembimbing.
+- Catat model alat referensi, resolusi, tanggal kalibrasi, tegangan, jenis beban, durasi, kondisi jaringan, dan temperatur bila relevan.
+- Jangan memakai angka daya instan sebagai pembanding energi tanpa integrasi waktu yang sesuai.
+
+Metrik:
+MAE = (1/n) * SUM(|SEMS_i - REF_i|)
+RMSE = SQRT((1/n) * SUM((SEMS_i - REF_i)^2))
+MAPE = (100/n) * SUM(|SEMS_i - REF_i| / |REF_i|), hanya untuk REF_i bukan nol.
+Error energi relatif (%) = 100 * |E_SEMS - E_REF| / E_REF, jika E_REF > 0.
+
+Jika pembacaan referensi nol atau dekat nol, MAPE dapat tidak stabil; laporkan MAE/RMSE dan alasan pemilihan metrik. Pisahkan error sensor, kehilangan paket, dan kesalahan agregasi server.
+
+Pengujian C: latensi dan kelengkapan
+- Sinkronkan jam perangkat, server, dan pencatat uji bila memungkinkan.
+- Catat waktu pembacaan, waktu server menerima, dan waktu dashboard menampilkan.
+- Uji jaringan normal, latensi tinggi, koneksi terputus, dan pemulihan.
+- Laporkan median, persentil ke-95, minimum/maksimum, jumlah sampel, dan kehilangan data.
+- Data yang hilang tidak boleh dihitung sebagai konsumsi nol.
+
+Pengujian D: reliabilitas dan jadwal
+- Jalankan monitoring kontinu selama [misal 24-72 jam; tetapkan dengan pembimbing].
+- Uji restart server dan ESP32, kehilangan Wi-Fi, database tidak tersedia, serta pemulihan koneksi.
+- Uji jadwal pada waktu dekat pergantian menit dan setelah server restart.
+- Catat apakah perintah dijalankan tepat sekali, terlambat, atau berulang.
+
+Pengujian E: kegunaan dan keterpahaman
+- Rekrut pengguna sasaran sesuai kriteria inklusi yang ditetapkan: pengguna umum yang tidak harus berlatar belakang teknik listrik.
+- Berikan tugas: mengidentifikasi biaya hari ini, membedakan W dan kWh, menemukan data terakhir, membaca grafik dengan celah, menyalakan satu relay, dan mengubah batas.
+- Ukur tingkat keberhasilan tugas, waktu penyelesaian, kesalahan, dan jawaban kuesioner.
+- Gunakan instrumen usability yang tervalidasi dan ikuti metode skoring resminya, atau susun kuesioner pemahaman yang diuji validitas/reliabilitas sesuai arahan kampus.
+- Dapatkan persetujuan peserta dan jangan mengumpulkan nomor telepon atau identitas pribadi tanpa kebutuhan dan izin.
+
+3.9 Metode Analisis
+
+Data fungsional disajikan dalam tabel hasil aktual, hasil yang diharapkan, status lulus/gagal, dan bukti. Data akurasi, latensi, serta kelengkapan dianalisis secara deskriptif menggunakan rata-rata/median, simpangan baku bila relevan, rentang, dan grafik distribusi. Hasil usability dilaporkan bersama jumlah responden, profil ringkas, instrumen, metode skoring, dan keterbatasannya. Jangan menyatakan perbedaan signifikan tanpa uji statistik yang sesuai dan rancangan sampel yang memadai.
+
+3.10 Instrumen Penelitian
+
+- Prototipe SEMS dan log server.
+- Meter energi referensi yang terkalibrasi atau tervalidasi.
+- Formulir pencatatan uji dengan timestamp dan ID sampel.
+- Checklist skenario black-box.
+- Router/jaringan uji dan alat pencatat kondisi jaringan.
+- Kuesioner usability/pemahaman yang dipilih.
+- Lembar persetujuan penggunaan sistem dan pengumpulan data jika melibatkan partisipan.
+
+3.11 Pertimbangan Keamanan dan Etika
+
+- Kendali relay berpotensi menyalakan beban listrik. Gunakan beban uji yang aman, pengawasan teknisi, proteksi arus, enclosure, dan prosedur pemutusan sumber.
+- Jangan membuka API kendali ke internet publik tanpa autentikasi dan kontrol akses yang memadai.
+- Gunakan HTTPS/TLS terverifikasi untuk lalu lintas lintas jaringan publik; sketch HTTP biasa tidak mengenkripsi data.
+- Simpan token API, kredensial Wi-Fi, kata sandi database, dan kredensial layanan notifikasi di environment/secret manager, bukan di source code atau proposal publik.
+- Source code yang ditinjau mengandung credential yang ditanam langsung pada kode. Sebelum membagikan repository, firmware, atau paper beserta lampiran source, hapus credential tersebut dari salinan publik dan rotasi credential yang sudah terpapar.
+- Terapkan hak akses minimal, pembatasan jaringan, validasi input, pencatatan audit, backup, dan proses penghapusan data sesuai kebijakan institusi.
+- Reset PZEM dapat menghapus data hari berjalan di database dan mereset counter energi perangkat; hindari menjalankannya pada eksperimen tanpa pencatatan dan persetujuan.
+- Jangan menampilkan nomor WhatsApp, IP privat, SSID, kata sandi, token, atau data identitas pada naskah/presentasi.
+
+============================================================
+BAB IV. ANALISIS DAN PERANCANGAN SISTEM
+============================================================
+
+4.1 Kebutuhan Fungsional
+
+KF-01 Sistem menerima pembacaan beberapa beban dari ESP32.
+KF-02 Sistem memvalidasi load_id dan parameter numerik.
+KF-03 Sistem menyimpan pembacaan dan timestamp pada MySQL.
+KF-04 Sistem menyediakan status relay dan status heartbeat.
+KF-05 Sistem menampilkan daya, energi, biaya estimasi, dan status mutu data.
+KF-06 Sistem menampilkan grafik daya, energi, tegangan, dan rekap bulanan.
+KF-07 Sistem memungkinkan kendali relay per kanal dan aksi massal.
+KF-08 Sistem menyediakan jadwal ON/OFF satu kali atau berulang harian.
+KF-09 Sistem menyediakan peringatan batas konsumsi dan target biaya.
+KF-10 Sistem menyediakan proteksi anomali yang dapat diaktifkan per beban.
+KF-11 Sistem dapat mengekspor data bulanan dalam Excel.
+KF-12 Sistem dapat menerima dan meneruskan perintah reset meter.
+KF-13 Sistem menyediakan bahasa Indonesia/Inggris dan tema terang/gelap.
+
+4.2 Kebutuhan Nonfungsional
+
+KNF-01 Akurasi: hasil meter diuji terhadap perangkat referensi.
+KNF-02 Kinerja: latensi dan interval pembaruan diukur.
+KNF-03 Reliabilitas: kehilangan koneksi tidak mengubah data kosong menjadi sampel nol.
+KNF-04 Kegunaan: pengguna umum dapat mengenali satuan, waktu, status, dan tindakan.
+KNF-05 Keamanan: endpoint mutasi dan kredensial dilindungi untuk deployment penelitian.
+KNF-06 Kompatibilitas: dashboard diuji pada ukuran layar/peramban yang ditentukan.
+KNF-07 Maintainability: modul API, logika energi, scheduler, dan UI terdokumentasi.
+
+4.3 Rancangan Basis Data
+
+Tabel inti dari schema penuh:
+- loads: identitas/nama beban, relay_status, last_seen, waktu ON/OFF, durasi sesi, konfigurasi baseline dan proteksi anomali.
+- power_readings: load_id, voltage, current, power, energy, frequency, power_factor, created_at.
+- relay_schedules: load_id, enabled, action, repeat_daily, run_date, time.
+- pzem_commands: flag reset dan updated_at.
+- anomaly_logs: beban, baseline, daya pemicu, timestamp kejadian.
+- tariff_history dan pzem_reset_events tersedia pada schema penuh untuk catatan tarif/reset. Periksa jalur aktual aplikasi karena tidak semua tabel tentu dipakai pada semua tampilan.
+
+Relasi: power_readings.load_id mereferensikan loads.id dengan ON DELETE CASCADE. Indeks waktu disediakan untuk pencarian per load dan timestamp. Beban awal terdiri dari lima nama pada seed SQL. Dataset final penelitian sebaiknya memiliki kebijakan retensi dan backup yang ditulis.
+
+4.4 Rancangan API
+
+Endpoint utama yang terdaftar:
+- GET /health : status layanan dan status koneksi database.
+- GET /api/relay/all dan GET /api/relay/status : status satu/semua relay.
+- POST/PUT /api/relay/control : pembaruan status relay.
+- POST /api/relay/bulk : aksi massal.
+- POST /api/loads/heartbeat : pembaruan last_seen perangkat.
+- PATCH /api/loads/:id/anomaly-protection : pengaturan proteksi.
+- GET /api/loads/:id/anomaly-logs : kejadian anomali terbaru.
+- GET/POST/PATCH /api/pzem/reset : status/perintah reset PZEM.
+- POST /api/power-readings : menerima batch pembacaan perangkat.
+- GET /api/power-readings/latest : pembacaan terakhir per beban.
+- GET /api/power-readings/energy-today dan /total-today : energi dan ringkasan harian.
+- GET /api/power-readings/trend/power dan /trend/energy : data grafik daya/energi.
+- GET /api/power-readings/energy-monthly : rekap energi bulanan.
+- GET /api/power-readings/trend/voltage dan /voltage-monthly : tren tegangan.
+- GET /api/export/excel?month=YYYY-MM : ekspor laporan per bulan.
+- GET/POST /api/schedules dan /api/schedules/:load_id : membaca dan menyimpan jadwal.
+- GET/PUT /api/notification-settings : pengaturan notifikasi.
+
+Catatan: route tertentu memakai middleware token API untuk aksi mutasi, tetapi semua route tidak otomatis memiliki tingkat proteksi yang sama. Environment development dapat mengizinkan akses tanpa token. Uji deployment penelitian secara khusus dan jangan menganggap konfigurasi development layak untuk jaringan publik.
+
+4.5 Rancangan Alur Data
+
+1. ESP32 menyambung ke Wi-Fi.
+2. ESP32 membaca lima konfigurasi meter dan mengecek validitas pembacaan.
+3. ESP32 mengirim heartbeat serta batch JSON parameter listrik melalui HTTP.
+4. API memvalidasi payload, lalu menyimpan ke MySQL.
+5. Backend memeriksa aturan anomali dan status biaya/notifikasi tanpa menahan response utama sensor.
+6. Browser meminta status relay sekitar setiap 5 detik, grafik daya sekitar setiap 5 detik, energi/biaya pada interval berkala, dan ringkasan koneksi sekitar setiap 5 detik.
+7. Backend mengagregasi pembacaan menurut endpoint dan rentang.
+8. Dashboard menampilkan angka dan waktu terakhir serta memperbarui Chart.js tanpa reload manual.
+9. Jika pengguna mengubah relay atau jadwal, perubahan dikirim ke API dan ESP32 mengambil status yang tersimpan.
+
+4.6 Rancangan Keamanan
+
+Lapisan keamanan minimal untuk prototipe penelitian:
+- Pisahkan environment development dan produksi.
+- Gunakan API token kuat untuk komunikasi perangkat dan aksi mutasi.
+- Batasi CORS pada asal yang dibutuhkan.
+- Gunakan HTTPS untuk jaringan di luar LAN terisolasi.
+- Validasi skema input, rentang sensor, id, frekuensi permintaan, dan otorisasi beban.
+- Buat audit log untuk kendali, jadwal, reset, dan perlindungan otomatis.
+- Lindungi dashboard dari akses tidak berwenang; sumber code yang terlihat belum menunjukkan login pengguna penuh.
+- Hindari kredensial tetap (hardcoded) dan ganti credential yang telah masuk ke repository.
+
+============================================================
+BAB V. RENCANA KERJA DAN HASIL YANG DIHARAPKAN
+============================================================
+
+5.1 Tahapan dan Jadwal Tentatif
+
+Minggu 1 : finalisasi topik, rumusan masalah, tinjauan pustaka.
+Minggu 2 : analisis kebutuhan, penetapan lokasi, perangkat, dan protokol uji.
+Minggu 3 : audit firmware, API, skema database, definisi timestamp, dan pengamanan.
+Minggu 4 : integrasi perangkat dan dashboard; uji awal alur data.
+Minggu 5 : uji black-box dan perbaikan sistem.
+Minggu 6 : pengambilan data pembandingan meter, latensi, kelengkapan, dan reliabilitas.
+Minggu 7 : uji tugas pengguna/kuesioner serta analisis hasil.
+Minggu 8 : penulisan hasil, kesimpulan, revisi, dan persiapan presentasi.
+
+Jadwal di atas hanya contoh. Sesuaikan kalender akademik, durasi stabilisasi alat, ketersediaan responden, dan persetujuan etik.
+
+5.2 Hasil yang Diharapkan
+
+1. Artefak monitoring dan kontrol yang terdokumentasi.
+2. Tabel hasil uji fungsional dengan status lulus/gagal dan bukti.
+3. Hasil pengukuran error terhadap meter referensi, tanpa mengarang ambang kelulusan sebelum disepakati.
+4. Statistik latensi, kelengkapan data, dan reliabilitas pada kondisi uji.
+5. Hasil evaluasi keterpahaman/usability pengguna.
+6. Identifikasi risiko dan rekomendasi pengembangan untuk kalibrasi, keamanan, sinkronisasi waktu, retensi data, serta visualisasi data kosong.
+7. Naskah paper yang membedakan kemampuan yang sudah ada dari fitur yang benar-benar diuji.
+
+5.3 Rencana Tabel/Gambar untuk Paper
+
+Tabel:
+- Perbandingan penelitian terdahulu.
+- Spesifikasi hardware dan software.
+- Pemetaan kebutuhan fungsional/nonfungsional.
+- Skenario black-box dan hasil aktual.
+- Pembacaan SEMS versus meter referensi.
+- Latensi/kelengkapan per kondisi jaringan.
+- Hasil tugas pengguna/kuesioner.
+
+Gambar:
+- Diagram arsitektur sistem.
+- Diagram alur akuisisi pembacaan dan kendali relay.
+- Diagram ERD tabel utama.
+- Foto prototipe dan setup pengukuran.
+- Screenshot dashboard dengan informasi sensitif disamarkan.
+- Grafik perbandingan data sensor dan meter referensi.
+
+============================================================
+BAB VI. RISIKO, BATASAN, DAN ARAH PENGEMBANGAN
+============================================================
+
+6.1 Risiko dan Batasan Teknis
+
+- Ketepatan sensor bergantung pada perangkat, wiring, kalibrasi, rentang pengukuran, dan kualitas instalasi.
+- PZEM mengirim energi kumulatif; reset counter, kehilangan sampel, pergantian tanggal, dan perbedaan jam dapat memengaruhi perhitungan delta.
+- Backend menggunakan waktu server dan query MySQL; zona waktu database, server, browser, dan ESP32 perlu diselaraskan.
+- Polling berkala tidak sama dengan streaming push dan dapat menambah beban server saat jumlah pengguna meningkat.
+- Wi-Fi/HTTP tidak menjamin keamanan pada jaringan publik.
+- Status relay server tidak selalu berarti relay fisik benar-benar berpindah; perlu feedback perangkat untuk kepastian aktuasi.
+- Sistem menyimpan data berfrekuensi tinggi; kebutuhan penyimpanan dan kebijakan retensi belum dihitung pada paper ini.
+- Tarif yang disimpan di browser dapat berbeda antar perangkat dan bukan histori tarif terpusat yang dapat diaudit.
+- Kategori biaya dan rekomendasi bergantung pada baseline, tarif, periode, serta kelengkapan data.
+- Proteksi lonjakan dapat mematikan relay berdasarkan ambang sederhana. Pengaturan ini harus diuji pada perangkat dummy/aman dan tidak boleh diposisikan sebagai proteksi kelistrikan bersertifikat.
+- Sketch demo menghasilkan data dummy sehingga tidak dapat digunakan untuk validasi akurasi sensor.
+
+6.2 Pengembangan Lanjutan
+
+- Sinkronisasi waktu perangkat dengan NTP dan penyimpanan timezone yang eksplisit.
+- Mengganti HTTP biasa dengan HTTPS/TLS dan autentikasi perangkat yang dapat dirotasi.
+- Menambahkan umpan balik fisik relay dan pencatatan acknowledgement.
+- Menyimpan konfigurasi tarif dan audit perubahan secara terpusat.
+- Menambah mekanisme backup, retensi/arsip, dan agregasi data skala besar.
+- Menyediakan pilihan grafik rolling 24 jam dan kalender harian dengan label yang tidak ambigu.
+- Menampilkan interval sampel hilang sebagai celah/segmen berbeda, bukan nilai konsumsi nol.
+- Memvalidasi anomali terhadap false positive/false negative sebelum mengaktifkannya untuk beban nyata.
+- Mengintegrasikan estimasi penghematan dengan studi intervensi yang mengukur konsumsi sebelum dan sesudah.
+
+============================================================
+KESIMPULAN PROPOSAL
+============================================================
+
+SEMS merupakan prototipe IoT yang mengintegrasikan pembacaan energi beberapa beban, backend API, penyimpanan historis, dashboard, kontrol relay, jadwal, notifikasi, ekspor, dan aturan proteksi daya. Penelitian yang diusulkan memusatkan perhatian pada rekayasa dan evaluasi artefak tersebut. Keberhasilan tidak hanya ditentukan oleh fitur yang tersedia, melainkan dibuktikan dengan uji fungsi, perbandingan metrologi, pengukuran latensi/kelengkapan, pengujian reliabilitas, serta penilaian keterpahaman pengguna. Nilai akurasi dan manfaat penghematan harus menunggu hasil pengujian lapangan.
+
+============================================================
+DAFTAR PUSTAKA AWAL
+============================================================
+
+[1] Peffers, K., Tuunanen, T., Rothenberger, M. A., & Chatterjee, S. (2007). A Design Science Research Methodology for Information Systems Research. Journal of Management Information Systems, 24(3), 45-77. https://doi.org/10.2753/MIS0742-1222240302
+
+[2] Islam, M. R., Sarker, S., Mazumder, M. S., & Ranim, M. R. (2020). An IoT based Real-time Low Cost Smart Energy Meter Monitoring System using Android Application. arXiv:2001.10350. https://arxiv.org/abs/2001.10350
+
+[3] Dagsa, L. M., Cillo, C. M. L., Raper, J. L. T., & Montil, J. L. B. (2023). IoT-Enabled Energy Consumption Monitoring and Control System for a Single-Phase Building. 2023 Second International Conference on Advances in Computational Intelligence and Communication (ICACIC). https://doi.org/10.1109/ICACIC59454.2023.10435065
+
+[4] El-Khozondar, H. J., Mtair, S. Y., Qoffa, K. O., Qasem, O. I., Munyarawi, A. H., Nassar, Y. F., Bayoumi, E. H. E., & Abd El Baset Abd El Halim, A. A. (2024). A smart energy monitoring system using ESP32 microcontroller. e-Prime - Advances in Electrical Engineering, Electronics and Energy, 9, 100666. https://doi.org/10.1016/j.prime.2024.100666
+
+[5] ISO/IEC. (2023). ISO/IEC 25010:2023 Systems and software engineering — Systems and software Quality Requirements and Evaluation (SQuaRE) — Product quality model. https://www.iso.org/standard/78176.html
+
+[6] Chart.js Contributors. (n.d.). Line Chart — Chart.js Documentation. https://www.chartjs.org/docs/latest/charts/line.html
+
+[7] SEMS project source and internal documentation (2026): README.md; PANDUAN_PENGGUNA.md; PANDUAN_TRAINING.md; esp32_pzem_monitoring.ino; controllers/; utils/; dashboard/; db_monitoring_listrik_full.sql. Repository project, accessed [isi tanggal akses].
+
+PENTING: Periksa metadata bibliografi dan gaya sitasi sesuai template kampus. Tinjauan pustaka harus diperluas dari portal jurnal/konferensi yang diwajibkan kampus; daftar di atas adalah titik awal, bukan tinjauan pustaka final.
+
+============================================================
+LAMPIRAN A. DAFTAR MODUL SOURCE CODE
+============================================================
+
+Firmware:
+- esp32_pzem_monitoring.ino : firmware pembacaan lima PZEM, heartbeat, polling relay, pengiriman pembacaan, dan pemeriksaan perintah reset.
+- esp32_demo_sender.ino : simulasi data untuk uji alur; tidak mengukur listrik sungguhan.
+
+Backend:
+- server.js / server.local.js : konfigurasi aplikasi Express untuk deployment Passenger dan development lokal.
+- routes/index.js : pemetaan endpoint HTTP.
+- controllers/powerReadingController.js : penerimaan data, pembacaan terbaru, agregasi daya/energi/tegangan harian dan bulanan.
+- controllers/relayController.js : status, kendali, heartbeat, kontrol massal, proteksi anomali, dan reset PZEM.
+- controllers/scheduleController.js : pembacaan dan penyimpanan jadwal.
+- controllers/exportController.js : pembuatan workbook Excel.
+- controllers/notificationController.js : endpoint pengaturan notifikasi.
+- utils/energyMath.js : fungsi delta meter, konversi daya-waktu ke energi, biaya, proyeksi, dan potensi hemat.
+- utils/dataQuality.js : klasifikasi umur/ketersediaan pembacaan dan perangkat.
+- utils/anomalyDetector.js : baseline median dan pemeriksaan ambang daya.
+- utils/scheduler.js : eksekusi jadwal pada zona waktu Asia/Jakarta.
+- utils/tariff.js, utils/targets.js, utils/recommendations.js : fungsi tarif, progres target, dan rekomendasi berbasis aturan.
+- utils/security.js : middleware token API dan konfigurasi asal yang diizinkan.
+- utils/notifikasi.js : peringatan perubahan kategori konsumsi dan anomali melalui layanan pesan.
+
+Dashboard:
+- dashboard/index.html : halaman utama, pengaturan, kontrol relay, insight, grafik daya dan biaya.
+- dashboard/history.html : tren energi dan tegangan harian.
+- dashboard/recap.html : rekap bulanan, pilihan periode, grafik, ekspor Excel.
+- dashboard/app.js : pemanggilan API, rendering Chart.js, interaksi kontrol, perhitungan UI, i18n, tema, dan pembaruan otomatis.
+- dashboard/style.css : tampilan responsif dan tema.
+
+Basis data:
+- db_monitoring_listrik_full.sql : skema lengkap dan data awal.
+- berkas migrasi SQL : perubahan skema bertahap; gunakan migrasi yang sesuai dengan keadaan database, bukan mengimpor ulang secara membabi buta.
+
+============================================================
+LAMPIRAN B. TEMPLATE PENGISIAN HASIL
+============================================================
+
+Tabel B1. Ringkasan pengujian fungsional
+No | Fungsi | Input/kondisi | Hasil yang diharapkan | Hasil aktual | Lulus/Gagal | Bukti
+1  |       |               |                       |              |             |
+
+Tabel B2. Validasi energi
+Uji | Beban | Durasi | Meter referensi (kWh) | SEMS (kWh) | Error absolut | Error relatif (%)
+1   |       |        |                      |            |               |
+
+Tabel B3. Latensi dan kelengkapan
+Kondisi jaringan | Jumlah sampel diharapkan | Sampel tersimpan | Kelengkapan (%) | Median latensi | P95 latensi
+Normal           |                         |                  |                 |                |
+Terbatas         |                         |                  |                 |                |
+Terputus/pulih   |                         |                  |                 |                |
+
+Tabel B4. Evaluasi tugas pengguna
+Tugas | Jumlah peserta | Berhasil tanpa bantuan | Waktu median | Kesalahan umum | Komentar
+Membaca W/kWh | | | | |
+Menemukan waktu data terakhir | | | | |
+Membaca celah grafik | | | | |
+Mengontrol satu relay | | | | |
+
+============================================================
+AKHIR DOKUMEN
+============================================================

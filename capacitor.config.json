@@ -1,0 +1,9 @@
+{
+  "appId": "com.sems.com",
+  "appName": "SEMS",
+  "webDir": "www",
+  "server": {
+    "url": "http://localhost:3000/dashboard/",
+    "cleartext": true
+  }
+}

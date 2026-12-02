@@ -1,0 +1,380 @@
+/* ============================================================
+   SEMS visual redesign
+   Palette source:
+   #EE7445 — warm orange
+   #7A4A38 — earthy brown
+   ============================================================ */
+:root {
+  --bg: #f7f1ec;
+  --panel: #fffaf6;
+  --panel-2: #f3e7df;
+  --panel-3: #ead8cd;
+  --line: #dfc9bd;
+  --line-soft: #cdb0a1;
+  --text: #33231d;
+  --muted: #786a62;
+  --muted-2: #9a877c;
+  --amber: #ee7445;
+  --amber-dim: #fce1d6;
+  --cyan: #7a4a38;
+  --cyan-dim: #eadbd4;
+  --safe: #6f8c6a;
+  --safe-dim: #e5eee2;
+  --warn: #ee7445;
+  --warn-dim: #fce1d6;
+  --danger: #b94b43;
+  --danger-dim: #f7dfdd;
+  --scanline-opacity: 0.12;
+  --shadow-strength: 0.12;
+  --font-display: "Space Grotesk", "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #171522;
+  --panel: #211e2d;
+  --panel-2: #292638;
+  --panel-3: #342f45;
+  --line: #494258;
+  --line-soft: #5c536f;
+  --text: #f7f2ff;
+  --muted: #c0b8ce;
+  --muted-2: #958ba9;
+  --amber: #ff9870;
+  --amber-dim: #533448;
+  --cyan: #ffb078;
+  --cyan-dim: #503326;
+  --safe: #80d6a4;
+  --safe-dim: #29443c;
+  --warn: #ffc36e;
+  --warn-dim: #4b3c31;
+  --danger: #ff858d;
+  --danger-dim: #4e303f;
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--bg);
+}
+
+[data-theme="dark"] body {
+  background-image:
+    radial-gradient(circle at 5% 0%, rgba(238, 116, 69, 0.12), transparent 32%),
+    radial-gradient(circle at 95% 10%, rgba(122, 74, 56, 0.2), transparent 38%);
+}
+
+.scanline {
+  opacity: var(--scanline-opacity);
+}
+
+.brand {
+  gap: 13px;
+}
+
+.brand-name {
+  letter-spacing: -0.02em;
+}
+
+.brand-sub {
+  color: var(--muted);
+}
+
+.icon-toggle.active {
+  color: var(--amber);
+  background: var(--panel-3);
+}
+
+.eyebrow {
+  color: var(--amber);
+}
+
+.bulk-btn {
+  border-radius: 11px;
+  background: var(--panel);
+}
+
+.bulk-btn:hover {
+  border-color: var(--amber);
+  background: var(--amber-dim);
+}
+
+.danger-btn {
+  color: var(--danger);
+}
+
+.meter-panel {
+  border-radius: 22px;
+}
+
+[data-theme="dark"] .meter-panel {
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.05) inset,
+    0 22px 48px -28px rgba(0, 0, 0, 0.35);
+}
+
+.meter-value {
+  color: var(--amber);
+  text-shadow: 0 0 24px rgba(238, 116, 69, 0.2);
+}
+
+.meter-value-sm {
+  color: var(--cyan);
+  text-shadow: 0 0 20px rgba(122, 74, 56, 0.16);
+}
+
+.safety-chip.active {
+  border-color: var(--amber);
+  background: var(--amber-dim);
+  box-shadow: 0 0 0 1px rgba(238, 116, 69, 0.12) inset;
+}
+
+.led-badge {
+  background: var(--panel-3);
+}
+
+.led-badge.safe,
+.led-badge.hemat {
+  color: var(--safe);
+  background: var(--safe-dim);
+  border-color: rgba(111, 140, 106, 0.28);
+}
+
+.led-badge.safe .led-dot,
+.led-badge.hemat .led-dot {
+  background: var(--safe);
+  box-shadow: 0 0 10px 1px rgba(111, 140, 106, 0.55);
+}
+
+.led-badge.warn,
+.led-badge.waspada {
+  color: var(--warn);
+  background: var(--warn-dim);
+  border-color: rgba(238, 116, 69, 0.28);
+}
+
+.led-badge.warn .led-dot,
+.led-badge.waspada .led-dot {
+  background: var(--warn);
+  box-shadow: 0 0 10px 1px rgba(238, 116, 69, 0.55);
+}
+
+.card {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 20px;
+}
+
+[data-theme="dark"] .card {
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.16);
+}
+
+.card:hover {
+  border-color: var(--line-soft);
+  box-shadow: 0 14px 30px rgba(122, 74, 56, 0.09);
+}
+
+[data-theme="light"] .card:hover {
+  background: #f4f1ee;
+  border-color: #d8d0ca;
+  box-shadow: 0 10px 24px rgba(91, 72, 61, 0.12);
+}
+
+.card.is-on {
+  border-color: rgba(238, 116, 69, 0.45);
+}
+
+.badge.on {
+  background: var(--amber-dim);
+  color: var(--amber);
+}
+
+.badge.on .led-dot {
+  background: var(--amber);
+  box-shadow: 0 0 8px 1px rgba(238, 116, 69, 0.6);
+}
+
+.bulb.on {
+  background: var(--amber-dim);
+  border-color: rgba(238, 116, 69, 0.42);
+}
+
+.bulb.on .bulb-glass {
+  stroke: var(--amber);
+  fill: rgba(238, 116, 69, 0.16);
+  filter: drop-shadow(0 0 5px rgba(238, 116, 69, 0.45));
+}
+
+.bulb.on .bulb-filament,
+.bulb.on .bulb-base {
+  stroke: var(--amber);
+  fill: var(--amber);
+}
+
+.chart-wrap {
+  border-radius: 18px;
+  box-shadow: 0 10px 26px rgba(122, 74, 56, 0.045);
+}
+
+.select {
+  background: var(--panel);
+  border-color: var(--line);
+  color: var(--text);
+}
+
+.page-footer {
+  color: var(--muted);
+  border-top-color: var(--line);
+}
+
+.modal-card {
+  background: var(--panel);
+  border-color: var(--line);
+  box-shadow: 0 24px 60px rgba(79, 43, 31, 0.2);
+}
+
+.modal-action.primary {
+  background: var(--safe-dim);
+  color: var(--safe);
+  border-color: rgba(111, 140, 106, 0.28);
+}
+
+.modal-action.danger {
+  background: var(--danger-dim);
+  color: var(--danger);
+  border-color: rgba(185, 75, 67, 0.28);
+}
+
+/* A slightly more editorial spacing rhythm for the dashboard sections. */
+.section-head {
+  margin-top: 44px;
+}
+
+/* Main-page insight and history report cards. */
+.main-insight-section {
+  position: relative;
+  margin-top: 34px;
+  padding: 22px 24px 24px;
+  border: 1px solid color-mix(in srgb, var(--cyan) 32%, var(--line));
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--panel) 94%, var(--cyan));
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.1);
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.main-insight-section:hover {
+  border-color: var(--cyan);
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.16);
+}
+
+.main-insight-section .section-head {
+  margin-top: 0;
+}
+
+.main-insight-section .lamp-comparison-row {
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
+.history-report-section {
+  position: relative;
+  margin-top: 28px;
+  padding: 22px 24px 24px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--panel) 95%, var(--cyan));
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.1);
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.history-report-section:hover {
+  border-color: color-mix(in srgb, var(--cyan) 42%, var(--line));
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.16);
+}
+
+.history-primary-section {
+  margin-top: 0;
+  border-color: color-mix(in srgb, var(--amber) 42%, var(--line));
+}
+
+.history-report-section .section-head {
+  margin-top: 0;
+}
+
+.history-report-section .chart-wrap {
+  margin-top: 18px;
+  background: color-mix(in srgb, var(--panel-2) 82%, transparent);
+  border-color: var(--line-soft);
+}
+
+.history-report-section .section-actions {
+  align-items: flex-end;
+}
+
+[data-theme="light"] .main-insight-section,
+[data-theme="light"] .history-report-section {
+  background: color-mix(in srgb, var(--panel) 97%, var(--cyan));
+  box-shadow: 0 10px 28px rgba(70, 44, 31, 0.08);
+}
+
+@media (max-width: 700px) {
+  .main-insight-section,
+  .history-report-section {
+    padding: 16px;
+    border-radius: 16px;
+  }
+
+  .history-report-section .section-head,
+  .history-report-section .section-head-row {
+    align-items: stretch;
+  }
+
+  .history-report-section .section-actions {
+    align-items: stretch;
+  }
+}
+
+/* Keep header brown in BOTH light and dark mode. */
+[data-theme="light"] .topbar,
+[data-theme="dark"] .topbar {
+  background: #7a4a38;
+}
+
+.topbar-inner {
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+
+.brand-name {
+  color: #fff8f4;
+  font-size: 18px;
+}
+
+.brand-sub,
+.clock {
+  color: #ead0c4;
+}
+
+.topbar .icon-toggle {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.topbar .icon-toggle:hover {
+  background: #ee7445;
+  border-color: #ee7445;
+  color: #fff;
+}
+
+/* Do NOT recolor anything below .topbar.
+   The existing --bg/--panel/theme variables continue to control
+   the dashboard body and its light/dark mode. */
+@media (max-width: 700px) {
+  .brand-name {
+    font-size: 16px;
+  }
+}

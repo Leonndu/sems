@@ -1,0 +1,293 @@
+/* ---------- Topbar ---------- */
+.topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease;
+}
+
+[data-theme="light"] .topbar {
+  background: rgba(238, 240, 242, 0.86);
+}
+
+.topbar-inner {
+  max-width: 1140px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.subnav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  z-index: 15;
+  backdrop-filter: blur(8px);
+}
+
+.subnav-inner {
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  position: relative;
+}
+
+.subnav-menu {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  transition: all 0.2s ease;
+}
+
+.topbar-right .subnav-toggle {
+  display: none;
+}
+
+.subnav-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  background: transparent;
+  text-decoration: none;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.subnav-toggle {
+  display: none;
+  width: 44px;
+  height: 44px;
+  margin-left: auto;
+  order: 99;
+  flex-shrink: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel-2);
+  padding: 10px 9px;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 5px;
+}
+
+/* Drawer header/close button only exist for the mobile sheet; keep them
+   out of the flow entirely above the mobile breakpoint. */
+.drawer-header {
+  display: none;
+}
+
+.subnav-toggle span {
+  display: block;
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--text);
+  transition:
+    transform 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.subnav-toggle.open span:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.subnav-toggle.open span:nth-child(2) {
+  opacity: 0;
+}
+
+.subnav-toggle.open span:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+@media (max-width: 850px) {
+  .topbar-right {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .subnav {
+    position: fixed;
+    top: 112px;
+    z-index: 18;
+  }
+
+  .topbar-right .subnav-toggle {
+    display: inline-flex;
+  }
+
+  .subnav-menu {
+    display: none;
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding-top: 8px;
+    opacity: 0;
+    transform: translateY(-6px);
+    transition: all 0.2s ease;
+  }
+
+  .subnav-menu.open {
+    display: flex;
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .subnav-inner {
+    justify-content: flex-start;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .subnav-item {
+    width: 100%;
+    justify-content: flex-start;
+    padding: 12px 14px;
+  }
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.brand-name {
+  font-weight: 700;
+}
+
+.brand-sub {
+  font-size: 11.5px;
+}
+
+.brand-institution-divider {
+  width: 1px;
+  height: 56px;
+  margin-left: 4px;
+  background: rgba(255, 255, 255, 0.48);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+.brand-logo,
+.brand-institution-logo {
+  display: block;
+  width: 160px;
+  height: 76px;
+  object-fit: contain;
+  object-position: center;
+}
+
+.brand-logo {
+  width: 76px;
+  flex: 0 0 76px;
+}
+
+.brand-institution {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+
+/* Identitas kampus tetap terbaca pada kedua tema. */
+[data-theme="dark"] .brand-institution-divider,
+:root:not([data-theme="light"]) .brand-institution-divider {
+  background: rgba(255, 255, 255, 0.48);
+}
+
+[data-theme="light"] .brand-institution-divider {
+  box-shadow: none;
+}
+
+[data-theme="light"] .brand-institution-divider {
+  background: rgba(255, 248, 244, 0.62);
+}
+
+@media (max-width: 850px) {
+  .brand-institution {
+    display: none;
+  }
+
+  .topbar-right > #clock {
+    display: none;
+  }
+
+  .topbar-inner {
+    align-items: center;
+  }
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+}
+
+.clock {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+  min-width: 64px;
+  text-align: right;
+  margin-right: 4px;
+}
+
+.toolbar-group {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.icon-toggle {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  padding: 7px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.icon-toggle:hover {
+  color: var(--text);
+}
+
+.icon-toggle.active {
+  box-shadow: 0 0 0 1px var(--line) inset;
+}
+
+.icon-toggle svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}

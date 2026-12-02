@@ -1,0 +1,585 @@
+/* =============================================================
+   12-sidebar.css — Layout aplikasi: sidebar + topbar ringkas
+   Dimuat paling akhir. Hanya memakai variabel tema yang ada
+   (--bg, --panel, --line, --text, --muted, --amber, dst).
+   ============================================================= */
+
+:root {
+  --sb-w: 264px;
+  --sb-w-collapsed: 76px;
+  --topbar-h: 64px;
+  --radius-lg: 18px;
+  --radius-md: 12px;
+  --content-max: 1280px;
+}
+
+/* ---------- Shell ---------- */
+body {
+  padding: 0;
+}
+
+.app-shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.app-main {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  margin-left: var(--sb-w);
+  transition: margin-left 0.25s ease;
+}
+
+body.sidebar-collapsed .app-main {
+  margin-left: var(--sb-w-collapsed);
+}
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 40;
+  width: var(--sb-w);
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border-right: 1px solid var(--line);
+  transition:
+    width 0.25s ease,
+    transform 0.28s cubic-bezier(0.22, 0.8, 0.3, 1);
+  overflow: hidden;
+}
+
+body.sidebar-collapsed .sidebar {
+  width: var(--sb-w-collapsed);
+}
+
+.sidebar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: var(--topbar-h);
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.sidebar-logo {
+  display: block;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  object-fit: contain;
+}
+
+.sidebar-brand-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.sidebar-brand-name {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--text);
+}
+
+.sidebar-brand-sub {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: normal;
+}
+
+.sidebar-close {
+  display: none;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel-2);
+  color: var(--text);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* Navigasi */
+.sidebar-nav {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 12px;
+  overflow-y: auto;
+}
+
+.sidebar-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 12px;
+  border-radius: var(--radius-md);
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.sidebar-link-icon {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+}
+
+.sidebar-link:hover {
+  background: var(--panel-2);
+  color: var(--text);
+}
+
+.sidebar-link:focus-visible,
+.sidebar-toggle:focus-visible,
+.sidebar-close:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+
+.sidebar-link.active {
+  background: color-mix(in srgb, var(--amber) 14%, transparent);
+  color: var(--text);
+}
+
+.sidebar-link.active .sidebar-link-icon {
+  color: var(--amber);
+}
+
+.sidebar-link.active::before {
+  content: "";
+  position: absolute;
+  left: -12px;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--amber);
+}
+
+/* Footer sidebar */
+.sidebar-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px 16px 18px;
+  border-top: 1px solid var(--line);
+}
+
+.sidebar-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+
+.sidebar-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--safe, #2fbf86);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--safe, #2fbf86) 55%, transparent);
+  animation: sidebar-pulse 2s infinite;
+}
+
+@keyframes sidebar-pulse {
+  70% {
+    box-shadow: 0 0 0 7px transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+.sidebar-prefs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sidebar-institution {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  border-radius: var(--radius-md);
+  background: #2a2540;
+}
+
+[data-theme="light"] .sidebar-institution {
+  background: #3a2a22;
+}
+
+.sidebar-institution-logo {
+  display: block;
+  max-width: 100%;
+  height: 38px;
+  object-fit: contain;
+}
+
+/* ---------- Sidebar: mode ciut (desktop) ---------- */
+body.sidebar-collapsed .sidebar-brand-text,
+body.sidebar-collapsed .sidebar-link-label,
+body.sidebar-collapsed .sidebar-live-text,
+body.sidebar-collapsed .sidebar-institution {
+  display: none;
+}
+
+body.sidebar-collapsed .sidebar-head {
+  justify-content: center;
+  padding-inline: 0;
+}
+
+body.sidebar-collapsed .sidebar-link {
+  justify-content: center;
+  padding-inline: 0;
+}
+
+body.sidebar-collapsed .sidebar-link.active::before {
+  left: -12px;
+}
+
+body.sidebar-collapsed .sidebar-foot {
+  align-items: center;
+  padding-inline: 8px;
+}
+
+body.sidebar-collapsed .sidebar-prefs {
+  flex-direction: column;
+  align-items: center;
+}
+
+body.sidebar-collapsed .sidebar-prefs .toolbar-group {
+  flex-direction: column;
+  border-radius: 14px;
+}
+
+/* ---------- Topbar ---------- */
+.app-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: var(--topbar-h);
+  padding: 0 28px;
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+
+.sidebar-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--text);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.sidebar-toggle:hover {
+  background: var(--panel-2);
+}
+
+.sidebar-toggle svg {
+  width: 20px;
+  height: 20px;
+}
+
+.app-topbar-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.app-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.app-topbar .clock {
+  margin: 0;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.app-icon-btn {
+  width: 40px;
+  height: 40px;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--muted);
+}
+
+.app-icon-btn:hover {
+  background: var(--panel-2);
+  color: var(--text);
+}
+
+.app-icon-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* ---------- Konten ---------- */
+body .app-main > main.page {
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: 28px 28px 56px;
+  font-size: 15px;
+}
+
+body .app-main section[id],
+body .app-main #monitoring {
+  scroll-margin-top: calc(var(--topbar-h) + 16px);
+}
+
+/* Notifikasi status mengikuti area konten */
+.app-main .status-notification-host {
+  top: calc(var(--topbar-h) + 12px);
+}
+
+/* Kartu & panel: radius dan ritme konsisten */
+.app-main .meter-panel,
+.app-main .chart-wrap,
+.app-main .card {
+  border-radius: var(--radius-lg);
+}
+
+.app-main .page > section + section,
+.app-main .page > div#monitoring {
+  margin-top: 32px;
+}
+
+.app-main .page-footer {
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+/* Relay grid & readout lebih lentur terhadap lebar area konten */
+.app-main #relayGrid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+}
+
+.app-main .meter-readouts {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 16px;
+}
+
+.app-main .meter-divider {
+  display: none;
+}
+
+.app-main .meter-cell-lg {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 1200px) {
+  .app-main .meter-cell-lg {
+    grid-column: auto;
+    grid-row: span 1;
+  }
+  .app-main .meter-readouts {
+    grid-template-columns: 1.4fr 1fr 1fr 1fr;
+  }
+}
+
+.app-main .section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+
+.app-main canvas {
+  max-width: 100%;
+}
+
+/* ---------- Backdrop mobile ---------- */
+.sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  background: rgba(10, 8, 16, 0.55);
+  backdrop-filter: blur(2px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+/* ---------- Tablet & mobile: sidebar jadi drawer ---------- */
+@media (max-width: 1024px) {
+  .app-main,
+  body.sidebar-collapsed .app-main {
+    margin-left: 0;
+  }
+
+  .sidebar,
+  body.sidebar-collapsed .sidebar {
+    width: min(86vw, 300px);
+    transform: translateX(-102%);
+    box-shadow: none;
+  }
+
+  body.sidebar-open .sidebar {
+    transform: translateX(0);
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.45);
+  }
+
+  body.sidebar-open .sidebar-backdrop {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  body.sidebar-open {
+    overflow: hidden;
+  }
+
+  .sidebar-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Pulihkan label bila sebelumnya mode ciut di desktop */
+  body.sidebar-collapsed .sidebar-brand-text,
+  body.sidebar-collapsed .sidebar-link-label,
+  body.sidebar-collapsed .sidebar-live-text {
+    display: revert;
+  }
+  body.sidebar-collapsed .sidebar-institution {
+    display: flex;
+  }
+  body.sidebar-collapsed .sidebar-head {
+    justify-content: space-between;
+    padding-inline: 16px;
+  }
+  body.sidebar-collapsed .sidebar-link {
+    justify-content: flex-start;
+    padding-inline: 12px;
+  }
+  body.sidebar-collapsed .sidebar-foot {
+    align-items: stretch;
+    padding-inline: 16px;
+  }
+  body.sidebar-collapsed .sidebar-prefs {
+    flex-direction: row;
+    align-items: stretch;
+  }
+  body.sidebar-collapsed .sidebar-prefs .toolbar-group {
+    flex-direction: row;
+    border-radius: 999px;
+  }
+
+  .sidebar-link.active::before {
+    left: -12px;
+  }
+
+  .app-topbar {
+    padding: 0 18px;
+  }
+
+  body .app-main > main.page {
+    padding: 22px 18px 48px;
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --topbar-h: 58px;
+  }
+
+  .app-topbar {
+    padding: 0 12px;
+    gap: 10px;
+  }
+
+  .app-topbar-title {
+    font-size: 15px;
+  }
+
+  .app-topbar .clock {
+    display: none;
+  }
+
+  .app-topbar-actions {
+    gap: 8px;
+  }
+
+  body .app-main > main.page {
+    padding: 16px 12px 40px;
+  }
+
+  .app-main .meter-readouts {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+}
+
+@media (max-width: 380px) {
+  .app-topbar-title {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .app-main,
+  .sidebar-backdrop {
+    transition: none;
+  }
+  .sidebar-live-dot {
+    animation: none;
+  }
+}

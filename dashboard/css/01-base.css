@@ -1,0 +1,96 @@
+:root {
+  --metric-value: #ff9369;
+  --metric-glow: rgba(255, 106, 61, 0.2);
+}
+
+/* ---------- Light theme: daytime control-room, same instrumentation ---------- */
+[data-theme="light"] {
+  --bg: #eef0f2;
+  --panel: #ffffff;
+  --panel-2: #f5f6f8;
+  --panel-3: #eceef1;
+  --line: #dde1e6;
+  --line-soft: #e6e9ed;
+  --text: #191c1f;
+  --muted: #5c6570;
+  --muted-2: #838d98;
+  --amber: #b3690a;
+  --amber-dim: #fdead0;
+  --metric-value: #a5481d;
+  --metric-glow: rgba(179, 105, 10, 0.13);
+  --cyan: #0f8f7f;
+  --cyan-dim: #dcf5f1;
+  --safe: #0f9d67;
+  --safe-dim: #e0f7ee;
+  --warn: #b3690a;
+  --warn-dim: #fdead0;
+  --danger: #d43d3d;
+  --danger-dim: #fbe4e4;
+  --scanline-opacity: 0.25;
+  --shadow-strength: 0.1;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  overflow-x: hidden;
+  max-width: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  overflow-x: hidden;
+  max-width: 100%;
+  margin: 0;
+  font-family: var(--font-display);
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+
+section[id],
+#monitoring,
+#rekap {
+  scroll-margin-top: 146px;
+}
+
+[data-theme="light"] body {
+  background-image:
+    radial-gradient(
+      circle at 12% -10%,
+      rgba(179, 105, 10, 0.05),
+      transparent 40%
+    ),
+    radial-gradient(circle at 88% 0%, rgba(15, 143, 127, 0.05), transparent 45%);
+}
+
+/* faint scanline texture for the "panel" feel */
+.scanline {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.012) 0px,
+    rgba(255, 255, 255, 0.012) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+[data-theme="light"] .scanline {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.015) 0px,
+    rgba(0, 0, 0, 0.015) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}

@@ -1,0 +1,24 @@
+const assert = require('assert');
+const fs = require('fs');
+const { normalizeResetRequestId, nextResetRequestId } = require('../utils/resetIdentity');
+
+const firmware = fs.readFileSync('esp32_pzem_monitoring.ino', 'utf8');
+const largeId = '18446744073709551614';
+assert.strictEqual(nextResetRequestId(largeId), '18446744073709551615');
+assert.throws(() => nextResetRequestId('18446744073709551615'), /batas BIGINT/);
+assert.strictEqual(normalizeResetRequestId('9007199254740993'), '9007199254740993');
+assert.strictEqual(nextResetRequestId('9007199254740993'), '9007199254740994');
+assert.match(firmware, /uint64_t resetRequestId/);
+assert.match(firmware, /uint32_t ackAttempts/);
+assert.match(firmware, /putULong64\("request_id"/);
+assert.match(firmware, /getULong64\("request_id"/);
+assert.match(firmware, /putULong\("ack_try"/);
+assert.match(firmware, /eventRequestId != resetRequestId/);
+assert.match(firmware, /Hardware OK tetapi acknowledgment gagal|Acknowledgment gagal/);
+assert.match(firmware, /reset_status.*failed/);
+assert.match(firmware, /resetFailureReported/);
+assert.match(firmware, /parseRequestId/);
+assert.match(firmware, /UINT64_MAX/);
+assert.match(firmware, /Request aktif dengan ID 0 ditolak/);
+assert.match(firmware, /state NVS dipertahankan/);
+console.log('reset identity tests passed');

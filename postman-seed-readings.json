@@ -1,0 +1,42 @@
+{
+  "info": {
+    "name": "SEMS - Seed Power Readings 05-20",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "deviceId", "value": "POSTMAN-SEED-001" }
+  ],
+  "item": [
+    {
+      "name": "Kirim data pembacaan (jalankan 16x dengan Runner)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"device_id\": \"{{deviceId}}\",\n  \"readings\": [\n    {\n      \"load_id\": 1,\n      \"voltage\": 220.5,\n      \"current\": 1.20,\n      \"power\": 264.6,\n      \"energy\": {{energy1}},\n      \"frequency\": 50.0,\n      \"power_factor\": 0.95\n    },\n    {\n      \"load_id\": 2,\n      \"voltage\": 221.0,\n      \"current\": 0.80,\n      \"power\": 176.8,\n      \"energy\": {{energy2}},\n      \"frequency\": 50.0,\n      \"power_factor\": 0.94\n    }\n  ]\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/api/power-readings"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "const jam = Number(pm.iterationData.get('jam'));",
+              "const energi1 = Number(pm.iterationData.get('energy1'));",
+              "const energi2 = Number(pm.iterationData.get('energy2'));",
+              "pm.variables.set('energy1', energi1.toFixed(3));",
+              "pm.variables.set('energy2', energi2.toFixed(3));",
+              "console.log(`Seed data jam ${jam}: load 1=${energi1} kWh, load 2=${energi2} kWh`);"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

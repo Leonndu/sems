@@ -1,0 +1,13 @@
+const assert = require('assert');
+const { tariffForTimestamp, costForIntervals } = require('../utils/tariff');
+const { spendingProgress, savingProgress } = require('../utils/targets');
+const { buildRecommendations } = require('../utils/recommendations');
+const history = [{ tariffPerKwh: 1000, effectiveFrom: '2026-10-01T00:00:00Z', effectiveUntil: '2026-10-15T12:00:00Z' }, { tariffPerKwh: 1500, effectiveFrom: '2026-10-15T12:00:00Z' }];
+assert.strictEqual(tariffForTimestamp(history, '2026-10-15T11:00:00Z').tariffPerKwh, 1000);
+assert.strictEqual(costForIntervals([{ timestamp: '2026-10-15T11:00:00Z', energyKwh: 1 }, { timestamp: '2026-10-15T13:00:00Z', energyKwh: 1 }], history), 2500);
+assert.strictEqual(spendingProgress(120, 100).status, 'over');
+assert.strictEqual(savingProgress(100, 95, 10, 3).status, 'insufficient-baseline');
+assert.strictEqual(savingProgress(100, 95, 10, 7).saved, 5);
+assert.strictEqual(buildRecommendations({ topLoads: [], comparison: null, spending: null }).length, 0);
+assert(buildRecommendations({ topLoads: [{ name: 'Lampu A', hours: 5, powerW: 20, valid: true }], comparison: null, spending: null }).length <= 3);
+console.log('phase3 tests passed');

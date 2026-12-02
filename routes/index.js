@@ -1,0 +1,41 @@
+const express = require('express');
+const router = express.Router();
+const mainController = require('../controllers/mainController');
+const relayController = require('../controllers/relayController');
+const powerReadingController = require('../controllers/powerReadingController');
+const scheduleController = require('../controllers/scheduleController');
+const notificationController = require('../controllers/notificationController');
+const exportController = require('../controllers/exportController');
+const { requireApiToken } = require('../utils/security');
+
+router.get('/', mainController.home);
+router.get('/health', mainController.health);
+router.get('/api/notification-settings', notificationController.getSettings);
+router.put('/api/notification-settings', requireApiToken, notificationController.updateSettings);
+router.get('/api/relay/status', relayController.getRelayStatus);
+router.get('/api/relay/all', relayController.getAllRelayStatus); // ← tambah ini
+router.get('/api/relay/control', relayController.getRelayStatus);
+router.post('/api/relay/control', requireApiToken, relayController.updateRelayStatus);
+router.patch('/api/loads/:id/anomaly-protection', requireApiToken, relayController.updateAnomalyProtection);
+router.get('/api/loads/:id/anomaly-logs', relayController.getLatestAnomaly);
+router.put('/api/relay/control', requireApiToken, relayController.updateRelayStatus);
+router.post('/api/relay/bulk', requireApiToken, relayController.updateRelayBulk);
+router.get('/api/schedules', scheduleController.getAllSchedules);
+router.get('/api/schedules/:load_id', scheduleController.getSchedule);
+router.post('/api/schedules/:load_id', scheduleController.saveSchedule);
+router.post("/api/loads/heartbeat", requireApiToken, relayController.updateLastSeen);
+router.post('/api/power-readings', requireApiToken, powerReadingController.createPowerReadings);
+router.get('/api/pzem/reset', requireApiToken, relayController.getPzemResetStatus);
+router.post('/api/pzem/reset', requireApiToken, relayController.requestPzemReset);
+router.patch('/api/pzem/reset', requireApiToken, relayController.requestPzemReset);
+router.get('/api/power-readings/latest', powerReadingController.getLatestReadings);
+router.get('/api/power-readings/energy-today', powerReadingController.getEnergyToday);
+router.get('/api/power-readings/total-today', powerReadingController.getTotalToday);
+router.get('/api/power-readings/trend/power', powerReadingController.getPowerTrend);
+router.get('/api/power-readings/trend/energy', powerReadingController.getEnergyTrend);
+router.get('/api/power-readings/energy-monthly', powerReadingController.getEnergyMonthly);
+router.get('/api/power-readings/trend/voltage', powerReadingController.getVoltageTrend);
+router.get('/api/power-readings/voltage-monthly', powerReadingController.getVoltageMonthly);
+router.get('/api/export/excel', exportController.exportMonthlyExcel);
+
+module.exports = router;

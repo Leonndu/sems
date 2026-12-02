@@ -1,0 +1,24 @@
+{
+  "name": "monitoring_listrik",
+  "version": "1.0.0",
+  "description": "Simple Express setup",
+  "main": "server.js",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "check:syntax": "node scripts/check-syntax.js",
+    "start": "node --watch server.local.js",
+    "start:production": "node server.js",
+    "dev": "node --watch server.local.js"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.5.2",
+    "@capacitor/cli": "^8.5.2",
+    "@capacitor/core": "^8.5.2",
+    "cors": "^2.8.6",
+    "exceljs": "^4.4.0",
+    "express": "^4.21.2",
+    "express-rate-limit": "^8.7.5",
+    "mysql2": "^3.14.4",
+    "uplot": "^1.6.32"
+  }
+}
