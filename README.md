@@ -1,122 +1,130 @@
-# SEMS — Monitoring Listrik
+# SEMS — Deploy ke VPS
 
-## Mulai di Sini
+Project ini berjalan langsung dengan Node.js dan PM2. Tidak membutuhkan `npm run build` seperti Next.js.
 
-Bagian di bawah ini berisi setup lokal, migration database, dan deployment VPS.
+## 1. Masuk ke folder project
 
-## Panduan Setup
+```bash
+cd monitoring-listrik-clean
+```
 
-## Menjalankan Lokal (Development)
+## 2. Pastikan Node.js dan MySQL tersedia
 
-### 1. Persiapan Database
+Gunakan Node.js modern, minimal Node.js 18 atau lebih baru.
 
-Pastikan user MySQL dari `.env` memiliki izin membuat database dan tabel. Schema awal dan seluruh migration dijalankan dengan satu command:
+```bash
+node -v
+npm -v
+mysql --version
+```
+
+## 3. Buat file `.env`
+
+```bash
+cp .env.example .env
+nano .env
+```
+
+Isi sesuai VPS:
+
+```env
+NODE_ENV=production
+PORT=8080
+HOST=0.0.0.0
+
+DB_HOST=localhost
+DB_USER=user_database
+DB_PASSWORD=password_database
+DB_NAME=db_monitoring_listrik
+```
+
+`.env` adalah konfigurasi asli VPS dan jangan di-commit ke Git.
+
+## 4. Install dependency
+
+```bash
+npm ci
+```
+
+Tidak perlu menjalankan `npm run build`.
+
+## 5. Buat database dan seluruh tabel
+
+User MySQL pada `.env` harus memiliki izin membuat database dan tabel.
 
 ```bash
 npm run migrate
 ```
 
-Untuk membuat data uji satu hari pada 3 Desember 2026:
+Migration otomatis membuat database, schema awal, seluruh tabel, dan tabel pencatatan `schema_migrations`.
+
+## 6. Tes aplikasi sementara
 
 ```bash
-npm run seed:demo
+npm start
 ```
 
-### 2. Konfigurasi Database Lokal
+Buka:
 
-Konfigurasi lokal maupun production dibaca dari file `.env`.
+```text
+http://IP-VPS:8080/dashboard
+```
 
-### 3. Install Dependensi & Jalankan
+Tekan `Ctrl+C` setelah aplikasi berhasil diuji.
+
+## 7. Jalankan dengan PM2
 
 ```bash
-npm install
-npm start              # menjalankan server dari konfigurasi .env
-# atau untuk restart otomatis saat development:
-npm run dev
-```
-
-Server berjalan di: `http://localhost:3000`
-Dashboard: `http://localhost:3000/dashboard`
-
-`npm start` membaca seluruh konfigurasi dari `.env`. Pastikan MySQL aktif dan database sudah dibuat.
-
-### 4. Konfigurasi ESP32
-
-Buka `esp32_demo_sender.ino`, ubah:
-
-```cpp
-const char* WIFI_SSID     = "NAMA_WIFI";
-const char* WIFI_PASSWORD = "PASSWORD_WIFI";
-const char* SERVER_URL    = "http://192.168.1.10:3000"; // ← IP laptop
-```
-
-Cari IP laptop: Windows → `ipconfig` | Linux/Mac → `ip a`
-
----
-
-## Deploy ke VPS (PM2)
-
-Project ini tidak membutuhkan `npm run build`. Dashboard adalah file statis dan backend dijalankan langsung oleh Node.js.
-
-```bash
-npm ci
-cp .env.example .env
-nano .env
 npm install -g pm2
 pm2 start ecosystem.config.cjs
 pm2 save
 pm2 startup
 ```
 
-Port default production adalah `8080` dan dapat diubah melalui `PORT` di `.env`. Server bind ke `0.0.0.0`, sehingga dapat menerima koneksi dari reverse proxy atau jaringan VPS. Buka `http://IP-VPS:8080/dashboard` untuk pengujian langsung.
+Cek status dan log:
 
-Untuk production yang memakai domain, gunakan Nginx sebagai reverse proxy dari port 80/443 ke `127.0.0.1:8080`. Dengan demikian pengguna cukup membuka domain tanpa menulis port.
-
-## Database production
-
-Untuk database production yang sudah berisi data, lakukan backup terlebih dahulu. `npm run migrate` mencatat migration yang sudah berhasil di tabel `schema_migrations` dan tidak mengulanginya.
-
-## Deploy ke Hosting (cPanel + Phusion Passenger)
-
-### 1. Konfigurasi Database cPanel
-
-Atur environment variable pada konfigurasi aplikasi Node.js cPanel/Passenger. Nama menu dapat berbeda antar penyedia hosting:
-
-```
-DB_HOST     = localhost
-DB_USER     = cpanel_username_dbuser
-DB_PASSWORD = password_database
-DB_NAME     = cpanel_username_db_monitoring
+```bash
+pm2 status
+pm2 logs monitoring-listrik
 ```
 
-Simpan kredensial di konfigurasi environment hosting, bukan di repository.
+## 8. Domain dan Nginx (opsional)
 
-### 2. File Entry Point
+Untuk memakai domain dan HTTPS, arahkan Nginx ke port yang sama dengan `.env`, misalnya `127.0.0.1:8080`. Pengguna kemudian membuka:
 
-cPanel Phusion Passenger menggunakan `server.js`.
-`server.js` sudah dikonfigurasi untuk Passenger (export app, tanpa `listen`), dan tetap mewajibkan environment variable database di atas. Untuk menjalankannya secara manual dengan environment production, gunakan `npm run start:production`.
+```text
+https://domain-anda.com/dashboard
+```
 
-### 3. Konfigurasi ESP32 untuk Hosting
+Jika belum memakai Nginx, akses langsung melalui `http://IP-VPS:8080/dashboard`.
 
-Ganti `SERVER_URL` di `esp32_demo_sender.ino`:
+## 9. Firmware ESP32
+
+Firmware ada di:
+
+```text
+firmware/EcoWatt_ESP32/EcoWatt_ESP32.ino
+```
+
+Sebelum upload ke ESP32, ubah WiFi dan URL server di file tersebut:
 
 ```cpp
-const char* SERVER_URL = "http://monitoring.namadomainku.com";
+const char* ssid = "NAMA_WIFI";
+const char* password = "PASSWORD_WIFI";
+#define SERVER_URL_HOSTING "https://domain-anda.com"
 ```
 
-Sketch ESP32 saat ini memakai `WiFiClient` untuk HTTP biasa. Jika server hanya menerima HTTPS, sketch perlu diadaptasi ke klien TLS seperti `WiFiClientSecure` dan dikonfigurasi dengan benar sebelum digunakan.
+Firmware di-upload melalui Arduino IDE atau PlatformIO, bukan melalui PM2.
 
----
+## Perintah penting
 
-## Logika Status "Terhubung / Tidak Terhubung"
+```bash
+npm run migrate       # membuat/memperbarui database
+npm start             # menjalankan manual
+pm2 start ecosystem.config.cjs
+pm2 restart monitoring-listrik
+pm2 logs monitoring-listrik
+pm2 save
+```
 
-Status koneksi di navbar dashboard ditentukan oleh kolom `last_seen` di tabel `loads`.
-
-- **Terhubung**: setidaknya satu relay melaporkan heartbeat dalam ambang waktu server.
-- **Tidak Terhubung**: tidak ada relay yang melaporkan heartbeat dalam ambang tersebut.
-
-Ambang tetap untuk status perangkat, status sensor, dan total daya real-time adalah 120 detik. Nilai ini diatur langsung di `utils/dataQuality.js` agar konfigurasi VPS tidak perlu mengaturnya ulang.
-
-Interval heartbeat mengikuti sketch yang dipakai. Periksa `HEARTBEAT_INTERVAL_MS` pada `esp32_demo_sender.ino` atau `HEARTBEAT_INTERVAL` pada `esp32_pzem_monitoring.ino` sebelum mengubah ambang server.
-
-# sems
+Jangan menjalankan `npm run seed:demo` di production kecuali memang ingin memasukkan data uji.
