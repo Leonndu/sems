@@ -360,7 +360,6 @@ function buildRelayDetailSection(r, relayId, quality, updatedAt) {
     : Number(r.last_on_duration_sec) || 0;
   const voltage = Number(r.display_voltage) || 0;
   const current = Number(r.display_current) || 0;
-  const frequency = Number(r.display_frequency) || 0;
   const pf = Number(r.display_power_factor) || 0;
   const dailyKwh = dailyLampEnergyByLoad.get(Number(relayId));
   const dailyCost =
@@ -384,21 +383,19 @@ function buildRelayDetailSection(r, relayId, quality, updatedAt) {
     ? String(r.data_status).toLowerCase()
     : "unavailable";
   const rows = [
-    { label: dict.detail.voltage, value: `${voltage.toFixed(1)} V` },
-    { label: dict.detail.current, value: `${current.toFixed(3)} A` },
-    { label: dict.detail.frequency, value: `${frequency.toFixed(1)} Hz` },
+    { label: dict.detail.voltage, value: `${voltage.toFixed(1)} ${dict.volt || "Volt"}` },
+    { label: dict.detail.current, value: `${current.toFixed(3)} ${dict.ampere || "Ampere"}` },
     {
       label: dict.detail.pf,
       value: `${(pf * 100).toFixed(0)}%`,
       help:
         currentLang === "en"
           ? "Shows how effectively electricity is being used."
-          : "Menunjukkan seberapa efektif listrik digunakan.",
+          : "Seberapa efisien energi yang diserap perangkat dari sumber listrik (dari sensor).",
       info: true,
     },
     {
       label: dict.sessionCostLabel,
-      help: dict.sessionCostHelp,
       value: formatRupiah(getRelaySessionCost(r)),
     },
     {
@@ -434,7 +431,7 @@ function buildRelayDetailSection(r, relayId, quality, updatedAt) {
       </div>
       <div class="relay-highlight-item">
         <span class="relay-highlight-label">${dict.currentPowerLabel}</span>
-        <strong>${formatDisplayPower(currentPower)} <span class="relay-value-unit">W</span></strong>
+        <strong>${formatDisplayPower(currentPower)} <span class="relay-value-unit">${dict.watt || "Watt"}</span></strong>
       </div>
       <div class="relay-highlight-item">
         <span class="relay-highlight-label">${durationLabel}</span>

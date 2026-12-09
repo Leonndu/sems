@@ -120,7 +120,7 @@ function installGuideDialogs() {
     welcomeDialog.setAttribute("aria-labelledby", "welcomeTitle");
     welcomeDialog.innerHTML = `
       <div class="welcome-content">
-        <img class="welcome-logo" src="./logo.png" alt="SEMS" />
+        <img class="welcome-logo" src="/img/Logo_SEMS-removebg-preview.png" alt="SEMS" />
         <p class="eyebrow">SEMS</p>
         <h1 id="welcomeTitle" class="welcome-title" data-i18n="welcomeTitle">Selamat datang di SEMS</h1>
         <p class="welcome-system-name" data-i18n="welcomeSystemName">Sistem Monitoring &amp; Kontrol Energi</p>

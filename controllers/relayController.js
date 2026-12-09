@@ -373,8 +373,8 @@ exports.updateRelayBulk = async (req, res) => {
         await db.query(
           `
           UPDATE loads
-          SET relay_status = 1,
-              last_on_at = IF(relay_status = 1, last_on_at, NOW()),
+          SET last_on_at = IF(relay_status = 1, last_on_at, NOW()),
+              relay_status = 1,
               last_off_at = NULL
           WHERE id IN (${placeholders})
           `,

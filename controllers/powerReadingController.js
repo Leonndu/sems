@@ -508,7 +508,7 @@ exports.getEnergyToday = async (req, res) => {
                 LIMIT 1
               ),
               NULL
-            ), 3
+            ), 6
           ) AS energy_kwh
         FROM filled f
       )
@@ -550,39 +550,14 @@ exports.getTotalToday = async (req, res) => {
     )
 `, [staleSeconds()]);
 
+    // daily_energy sudah dihitung secara transaksional saat reading masuk.
+    // Gunakan counter ini agar endpoint tidak bergantung pada CTE bertingkat
+    // yang berbeda perilakunya antar versi MySQL/MariaDB.
     const [energyRows] = await db.query(`
-  SELECT ROUND(COALESCE(SUM(energy_kwh), 0), 4) AS total_energy_kwh
-  FROM (
-    WITH RECURSIVE hours AS (
-      SELECT 0 AS h UNION ALL SELECT h+1 FROM hours WHERE h < 23
-    ),
-    lhc AS (
-      SELECT l.id AS load_id, h.h AS hour,
-        (SELECT pr.total_energy FROM power_readings pr
-         WHERE pr.load_id = l.id AND DATE(pr.created_at) = CURDATE()
-           AND HOUR(pr.created_at) <= h.h
-         ORDER BY pr.created_at DESC, pr.id DESC LIMIT 1) AS cum
-      FROM loads l CROSS JOIN hours h
-    ),
-    filled AS (
-      SELECT load_id, hour,
-        COALESCE(cum, (
-          SELECT lhc2.cum FROM lhc lhc2
-          WHERE lhc2.load_id = lhc.load_id AND lhc2.hour < lhc.hour
-            AND lhc2.cum IS NOT NULL
-          ORDER BY lhc2.hour DESC LIMIT 1
-        ), 0) AS cum_filled
-      FROM lhc
-    )
-    SELECT ROUND(GREATEST(COALESCE(
-      cum_filled - (
-        SELECT f2.cum_filled FROM filled f2
-        WHERE f2.load_id = filled.load_id AND f2.hour < filled.hour
-        ORDER BY f2.hour DESC LIMIT 1
-      ), cum_filled, 0), 0), 4) AS energy_kwh
-    FROM filled
-  ) t
-`);
+      SELECT ROUND(COALESCE(SUM(daily_energy), 0), 4) AS total_energy_kwh
+      FROM energy_counters
+      WHERE energy_date = CURDATE()
+    `);
 
     const [readingRows] = await db.query(`
       SELECT COUNT(*) AS reading_count

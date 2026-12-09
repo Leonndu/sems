@@ -32,6 +32,10 @@
   --radius-lg: 20px;
 }
 
+.app-main .hero-realtime-badge {
+  text-transform: none;
+}
+
 [data-theme="dark"] {
   --bg: #0a0e1f;
   --panel: #121832;
