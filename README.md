@@ -127,4 +127,4 @@ pm2 logs monitoring-listrik
 pm2 save
 ```
 
-Jangan menjalankan `npm run seed:demo` di production kecuali memang ingin memasukkan data uji.
+Seeder demo memakai tanggal `2026-12-04` jika tanpa argumen. Tanggal lain dapat diberikan, misalnya `npm run seed:demo -- 2026-12-04`. Jangan menjalankannya di production kecuali memang ingin memasukkan data uji.

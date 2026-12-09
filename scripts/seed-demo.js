@@ -1,8 +1,9 @@
 const mysql = require("mysql2/promise");
 const { db } = require("../config/env");
 
-const DEMO_DATE = "2026-12-03";
-const DEVICE_ID = "demo-2026-12-03";
+const DEMO_DATE = process.argv[2] || "2026-12-04";
+if (!/^\d{4}-\d{2}-\d{2}$/.test(DEMO_DATE)) throw new Error("Tanggal harus berformat YYYY-MM-DD");
+const DEVICE_ID = `demo-${DEMO_DATE}`;
 
 async function main() {
   const connection = await mysql.createConnection({
