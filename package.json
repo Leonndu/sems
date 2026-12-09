@@ -8,6 +8,7 @@
     "check:syntax": "node scripts/check-syntax.js",
     "migrate": "node scripts/migrate.js",
     "seed:demo": "node scripts/seed-demo.js",
+    "test:whatsapp": "node scripts/test-whatsapp.js",
     "start": "node server.js",
     "start:production": "node server.js",
     "dev": "node --watch server.js"

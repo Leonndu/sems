@@ -101,7 +101,29 @@ function showActionNotification(
   entry.removeTimer = window.setTimeout(dismiss, durationMs);
 }
 
-const shownAnomalyIds = new Set();
+const SHOWN_ANOMALY_STORAGE_KEY = "sems-shown-anomaly-ids";
+const shownAnomalyIds = new Set(
+  (() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(SHOWN_ANOMALY_STORAGE_KEY) || "[]");
+      return Array.isArray(saved) ? saved.map(Number).filter(Number.isInteger) : [];
+    } catch {
+      return [];
+    }
+  })(),
+);
+
+function rememberShownAnomaly(id) {
+  shownAnomalyIds.add(Number(id));
+  try {
+    localStorage.setItem(
+      SHOWN_ANOMALY_STORAGE_KEY,
+      JSON.stringify(Array.from(shownAnomalyIds).slice(-100)),
+    );
+  } catch {
+    // Notifikasi tetap berjalan jika storage browser tidak tersedia.
+  }
+}
 async function checkAnomalyAlerts(relays) {
   const results = await Promise.all(
     relays.map(async (relay) => {
@@ -122,7 +144,7 @@ async function checkAnomalyAlerts(relays) {
     );
     if (card) card.classList.toggle("has-anomaly-alert", Boolean(anomaly));
     if (!anomaly || shownAnomalyIds.has(anomaly.id)) return;
-    shownAnomalyIds.add(anomaly.id);
+    rememberShownAnomaly(anomaly.id);
     showAnomalyNotification(anomaly, relayNameById(id));
   });
 }

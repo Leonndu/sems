@@ -323,16 +323,9 @@ exports.createPowerReadings = async (req, res) => {
     // Cek total energi hari ini dan kirim notif WA jika status berubah
     try {
       const [energyRows] = await db.query(`
-        SELECT ROUND(COALESCE(SUM(latest_energy), 0), 4) AS total_energy_kwh
-        FROM (
-          SELECT COALESCE(pr.energy, 0) AS latest_energy
-          FROM loads l
-          LEFT JOIN power_readings pr
-            ON pr.id = (
-              SELECT MAX(p2.id) FROM power_readings p2
-              WHERE p2.load_id = l.id AND DATE(p2.created_at) = CURDATE()
-            )
-        ) t
+        SELECT ROUND(COALESCE(SUM(daily_energy), 0), 4) AS total_energy_kwh
+        FROM energy_counters
+        WHERE energy_date = CURDATE()
       `);
       cekDanKirimNotif(energyRows[0].total_energy_kwh);
     } catch (notifError) {
