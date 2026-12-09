@@ -64,9 +64,11 @@ async function main() {
     const settings = await getThresholdSettings();
     const energyState = await getEnergyState(loadId);
     const limit = level === "danger" ? settings.dangerLimit : settings.warnLimit;
-    const targetCost = limit * 1.05;
+    // Lewati ambang hanya sedikit agar alert muncul tepat setelah batas,
+    // bukan baru pada 105% dari batas.
+    const targetCost = limit + 1;
     const energyDelta = Math.max(0.001, (targetCost / settings.tariffPerKwh) - energyState.dailyEnergy);
-    const chunkKwh = 10;
+    const chunkKwh = 1;
     const chunks = Math.ceil(energyDelta / chunkKwh);
     console.log(`Ambang ${level}: Rp${limit.toLocaleString("id-ID")}; tarif Rp${settings.tariffPerKwh.toLocaleString("id-ID")}/kWh; tambahan energi ${energyDelta.toFixed(6)} kWh dalam ${chunks} pembacaan.`);
     const startTime = Date.now() - (chunks + 2) * 60 * 60 * 1000;

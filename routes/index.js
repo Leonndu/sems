@@ -9,6 +9,7 @@ const exportController = require('../controllers/exportController');
 
 router.get('/', mainController.home);
 router.get('/health', mainController.health);
+router.post('/api/admin/reset-operational-data', mainController.resetOperationalData);
 router.get('/api/notification-settings', notificationController.getSettings);
 router.put('/api/notification-settings', notificationController.updateSettings);
 router.get('/api/relay/status', relayController.getRelayStatus);

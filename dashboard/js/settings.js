@@ -314,6 +314,19 @@ function bindCostSettingsForm() {
   });
 
   const settingsToggle = document.getElementById("settingsToggle");
+  document.getElementById("resetOperationalDataBtn")?.addEventListener("click", async () => {
+    const confirmed = window.confirm("Reset semua data pembacaan, energi, anomaly, dan jadwal? Daftar lampu serta pengaturan tetap dipertahankan.");
+    if (!confirmed) return;
+    const secondConfirmed = window.prompt('Ketik RESET untuk melanjutkan:');
+    if (secondConfirmed !== "RESET") return;
+    const response = await fetch(`${API_BASE_URL}/api/admin/reset-operational-data`, { method: "POST" });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    localStorage.removeItem("sems-shown-anomaly-ids");
+    localStorage.removeItem(COST_SETTINGS_KEY);
+    localStorage.setItem(RESET_SETTINGS_REQUIRED_KEY, "true");
+    window.alert("Data operasional berhasil direset.");
+    window.location.reload();
+  });
   const syncSettingsToggle = () => {
     const isOpen = settingsDialog.open;
     settingsToggle?.setAttribute("aria-expanded", String(isOpen));
