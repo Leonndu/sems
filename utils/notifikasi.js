@@ -1,7 +1,12 @@
 const config = require("../config/env");
 const DEFAULT_SETTINGS = { warnLimit: 50000, dangerLimit: 100000, tariffPerKwh: 1444.7 };
 let notificationSettings = { ...DEFAULT_SETTINGS };
-function resetNotificationSettings() { notificationSettings = null; }
+function resetNotificationSettings() {
+  notificationSettings = null;
+  // Reset operasional juga mengizinkan peringatan biaya dikirim ulang.
+  alertState.delete("cost-warn");
+  alertState.delete("cost-danger");
+}
 const alertState = new Map();
 function setNotificationSettings(settings) { const v = validateNotificationSettings(settings); if (!v.valid) throw new Error(v.reason); notificationSettings = { warnLimit: v.warnLimit, dangerLimit: v.dangerLimit, tariffPerKwh: v.tariffPerKwh }; }
 function validateNotificationSettings(settings) { const warnLimit = Number(settings?.warnLimit), dangerLimit = Number(settings?.dangerLimit), tariffPerKwh = Number(settings?.tariffPerKwh); if (![warnLimit, dangerLimit, tariffPerKwh].every(Number.isFinite) || warnLimit < 0 || dangerLimit < warnLimit || tariffPerKwh < 0) return { valid: false, reason: "Pengaturan notifikasi tidak valid" }; return { valid: true, warnLimit, dangerLimit, tariffPerKwh }; }
