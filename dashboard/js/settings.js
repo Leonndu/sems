@@ -257,8 +257,8 @@ function renderCostSettingsForm() {
     const planValue = settings.tariffPlan.replace('_SUBSIDI', ' VA subsidi').replace('_RTM', ' VA RTM').replace('_PLUS', '+ VA').replace('1300', '1.300').replace('2200', '2.200').replace('450', '450');
     activeTariffSummary.textContent = `⚡ ${planValue} VA · Rp ${formatTariff(settings.tariffPerKwh)}/kWh`;
   }
-  if (warnLimitInput) warnLimitInput.value = String(settings.warnLimit);
-  if (dangerLimitInput) dangerLimitInput.value = String(settings.dangerLimit);
+  if (warnLimitInput) warnLimitInput.value = new Intl.NumberFormat("id-ID").format(settings.warnLimit);
+  if (dangerLimitInput) dangerLimitInput.value = new Intl.NumberFormat("id-ID").format(settings.dangerLimit);
   if (monthlyTargetInput) {
     monthlyTargetInput.value =
       settings.monthlyTarget > 0
@@ -306,6 +306,22 @@ function bindCostSettingsForm() {
     }
     monthlyTargetInput.setSelectionRange(position, position);
   });
+  const currencyInputs = [
+    document.getElementById("warnLimitInput"),
+    document.getElementById("dangerLimitInput"),
+  ];
+  currencyInputs.forEach((input) => input?.addEventListener("input", () => {
+    const start = input.selectionStart;
+    const before = input.value.slice(0, start).replace(/\D/g, "").length;
+    input.value = formatAmount(input.value);
+    let position = 0;
+    let digitsSeen = 0;
+    while (position < input.value.length && digitsSeen < before) {
+      if (/\d/.test(input.value[position])) digitsSeen += 1;
+      position += 1;
+    }
+    input.setSelectionRange(position, position);
+  }));
   phoneInput?.addEventListener("input", () => {
     const digits = phoneInput.value.replace(/\D/g, "");
     phoneInput.value = formatWhatsAppDisplay(digits);
@@ -384,10 +400,10 @@ function bindCostSettingsForm() {
       TARIFF_PLANS[tariffPlan] || DEFAULT_COST_SETTINGS.tariffPerKwh;
     const tariffUpdatedAt = new Date().toISOString();
     const warnLimit =
-      Number(document.getElementById("warnLimitInput")?.value) ||
+      Number((document.getElementById("warnLimitInput")?.value || "").replace(/\D/g, "")) ||
       DEFAULT_COST_SETTINGS.warnLimit;
     const dangerLimit =
-      Number(document.getElementById("dangerLimitInput")?.value) ||
+      Number((document.getElementById("dangerLimitInput")?.value || "").replace(/\D/g, "")) ||
       DEFAULT_COST_SETTINGS.dangerLimit;
     const monthlyTarget = Math.max(
       0,

@@ -228,26 +228,12 @@
           <div class="settings-grid">
             <label class="settings-field">
               <span data-i18n="warnLimitLabel">Batas Waspada (Rp)</span>
-              <input
-                id="warnLimitInput"
-                type="number"
-                min="0"
-                step="1000"
-                inputmode="numeric"
-                value="50000"
-              />
+              <span class="settings-currency-input"><span aria-hidden="true">Rp</span><input id="warnLimitInput" type="text" inputmode="numeric" value="50.000" /></span>
               <small>Mulai beri peringatan jika biaya melewati angka ini.</small>
             </label>
             <label class="settings-field">
               <span data-i18n="dangerLimitLabel">Batas Boros (Rp)</span>
-              <input
-                id="dangerLimitInput"
-                type="number"
-                min="0"
-                step="1000"
-                inputmode="numeric"
-                value="100000"
-              />
+              <span class="settings-currency-input"><span aria-hidden="true">Rp</span><input id="dangerLimitInput" type="text" inputmode="numeric" value="100.000" /></span>
               <small>Menandai pemakaian yang sudah cukup tinggi.</small>
             </label>
             <label class="settings-field">
@@ -263,22 +249,13 @@
             </label>
           </div>
 
-          <div class="settings-section-label">Notifikasi</div>
-          <div class="settings-grid settings-grid-notification">
-            <label class="settings-field">
-              <span>Nomor WhatsApp</span>
-              <input id="notificationPhoneInput" type="tel" inputmode="numeric" autocomplete="tel" placeholder="+62 812-7891-5745" aria-describedby="notificationPhoneError" />
-              <small id="notificationPhoneError" class="settings-error" role="alert" hidden></small>
-              <small>Nomor ini dipakai untuk mengirim pengingat pemakaian.</small>
-            </label>
-          </div>
           <p id="tariffDescription" class="settings-description">
             ⚡ Tarif Rp 1.444,70/kWh · Berlaku sejak -
           </p>
           </div>
 
           <div class="settings-actions">
-            <button id="resetOperationalDataBtn" class="settings-cancel-btn" type="button">Reset Data Uji</button>
+            <button id="resetOperationalDataBtn" class="settings-cancel-btn" type="button">Reset</button>
             <button id="settingsCancel" class="settings-cancel-btn" type="button">Batal</button>
             <button class="bulk-btn settings-save-btn" type="submit" data-i18n="saveSettingsBtn">
               <span data-i18n="saveSettingsBtn">Simpan Pengaturan</span>
