@@ -68,8 +68,6 @@ const TRANSLATIONS = {
     dangerLimitLabel: "Batas Boros (Rp)",
     monthlyTargetUsage: (percent, spent, target) =>
       `${percent}% dari target ${target} · Terpakai ${spent}`,
-    monthlyTargetEstimate: (amount) =>
-      `Perkiraan total biaya yang dibayar sampai akhir bulan: ${amount}`,
     dailyRecommendation: (name, hours, saving) =>
       `${name} sudah menyala sekitar ${hours} jam hari ini. Kalau dikurangi 2 jam setiap hari, perkiraan hematnya ${saving} per bulan.`,
     dailyRecommendationDetail: (power, saving) =>
@@ -391,8 +389,6 @@ const TRANSLATIONS = {
     dangerLimitLabel: "High Usage Limit (Rp)",
     monthlyTargetUsage: (percent, spent, target) =>
       `${percent}% of ${target} · Used ${spent}`,
-    monthlyTargetEstimate: (amount) =>
-      `Estimated total electricity cost by month-end: ${amount}`,
     dailyRecommendation: (name, hours, saving) =>
       `${name} has been on for about ${hours} hours today. Reducing it by 2 hours each day could save about ${saving} per month.`,
     dailyRecommendationDetail: (power, saving) =>

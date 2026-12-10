@@ -826,10 +826,11 @@ async function loadRelays() {
     const dailyRuntimeHours = recordDailyRelayRuntime(relays);
     renderDailyRecommendation(relays, dailyRuntimeHours);
 
+    // Urutan kartu harus stabil berdasarkan ID database. Jika diurutkan
+    // berdasarkan energi sesi, posisi kartu berubah setelah seed/data masuk
+    // dan tombol terlihat seperti mengendalikan lampu yang berbeda.
     const orderedRelays = [...relays].sort(
-      (a, b) =>
-        (Number(b.session_energy_kwh) || 0) -
-        (Number(a.session_energy_kwh) || 0),
+      (a, b) => Number(a.load_id || a.id) - Number(b.load_id || b.id),
     );
     const openProtectionPanels = new Set(
       [...relayGrid.querySelectorAll("[data-relay-card]")]
@@ -850,7 +851,10 @@ async function loadRelays() {
         const anomalyProtectionReady =
           r.anomaly_ready === true || Number(r.anomaly_ready) === 1;
         const relayId = Number(r.load_id || r.id);
-        const displayName = LOAD_LABELS[relayId] || r.name || dict.unnamed;
+        // Nama dan ID harus berasal dari database. LOAD_LABELS hanya fallback
+        // untuk data lama yang tidak menyertakan nama, agar tombol tidak
+        // mengendalikan lampu berbeda dari kartu yang terlihat.
+        const displayName = r.name || LOAD_LABELS[relayId] || dict.unnamed;
         const power = Number(displayRelay.display_power) || 0;
         const lastDuration = Number(displayRelay.last_on_duration_sec) || 0;
         const schedule = getRelaySchedule(relayId);

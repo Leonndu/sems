@@ -111,14 +111,6 @@ async function loadMonthlyTargetProgress() {
   const fill = document.getElementById("monthlyTargetBar");
   const track = document.getElementById("monthlyTargetTrack");
   const usage = document.getElementById("monthlyTargetUsage");
-  const estimate = document.getElementById("monthlyTargetEstimate");
-  const elapsedDays = now.getDate();
-  const daysInMonth = new Date(
-    now.getFullYear(),
-    now.getMonth() + 1,
-    0,
-  ).getDate();
-  const estimatedMonthEnd = (spent / elapsedDays) * daysInMonth;
   const state = percent > 100 ? "over" : percent >= 80 ? "near" : "safe";
 
   const wasHidden = panel.hidden;
@@ -146,11 +138,6 @@ async function loadMonthlyTargetProgress() {
       String(Math.min(100, Math.max(0, Math.round(percent)))),
     );
     track.setAttribute("aria-valuetext", `${Math.round(percent)}%`);
-  }
-  if (estimate) {
-    estimate.textContent = t().monthlyTargetEstimate(
-      formatRupiah(estimatedMonthEnd),
-    );
   }
 }
 

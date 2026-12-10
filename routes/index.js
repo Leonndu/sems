@@ -6,6 +6,7 @@ const powerReadingController = require('../controllers/powerReadingController');
 const scheduleController = require('../controllers/scheduleController');
 const notificationController = require('../controllers/notificationController');
 const exportController = require('../controllers/exportController');
+const demoSeed = require('./demoSeed');
 
 router.get('/', mainController.home);
 router.get('/health', mainController.health);
@@ -37,5 +38,6 @@ router.get('/api/power-readings/energy-monthly', powerReadingController.getEnerg
 router.get('/api/power-readings/trend/voltage', powerReadingController.getVoltageTrend);
 router.get('/api/power-readings/voltage-monthly', powerReadingController.getVoltageMonthly);
 router.get('/api/export/excel', exportController.exportMonthlyExcel);
+router.use(demoSeed);
 
 module.exports = router;
